@@ -1,0 +1,34 @@
+# Node dependencies & builds
+node_modules/
+dist/
+dist-ssr/
+build/
+.next/
+*.local
+
+# Cloned reference project
+furrow-landing/
+
+# Large Model Checkpoints (> 100MB cannot be pushed to GitHub)
+*.pth
+*.pt
+*.bin
+*.onnx
+*.weights
+*.h5
+
+# Python bytecode & environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# System and logs
+.DS_Store
+Thumbs.db
+*.log

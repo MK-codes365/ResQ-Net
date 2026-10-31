@@ -1,0 +1,1124 @@
+/* ==========================================================================
+   RESQ-NET // EXACT AWWWARDS FURROW STUDIO DESIGN SYSTEM
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Calibre';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/CalibreTest-Regular.otf') format('opentype'),
+       url('/fonts/calibre-test-regular.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Calibre';
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/CalibreTest-Black.otf') format('opentype'),
+       url('/fonts/calibre-test-black.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Presicav';
+  font-weight: 700;
+  font-style: normal;
+  src: url('/fonts/presicav bd.otf') format('opentype');
+}
+
+:root {
+  --furrow-red: #EA281E;
+  --furrow-font: 'Calibre', -apple-system, BlinkMacSystemFont, sans-serif;
+  --furrow-font-mono: 'Presicav', monospace;
+}
+
+[data-theme='dark'],
+:root {
+  --furrow-bg: #000000;
+  --furrow-text: #ffffff;
+  --furrow-text-muted: #8e8e93;
+}
+
+[data-theme='light'] {
+  --furrow-bg: #ffffff;
+  --furrow-text: #000000;
+  --furrow-text-muted: #636366;
+}
+
+/* Base Wrapper */
+.furrow-landing-wrapper {
+  background-color: var(--furrow-bg);
+  color: var(--furrow-text);
+  font-family: var(--furrow-font);
+  position: relative;
+  width: 100%;
+  overflow-x: hidden;
+  cursor: none;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.furrow-container {
+  max-width: 1234px;
+  padding: 0 32px;
+  margin: 0 auto;
+  position: relative;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .furrow-landing-wrapper {
+    cursor: auto !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   CUSTOM CURSOR (FURROW EXACT)
+   -------------------------------------------------------------------------- */
+.furrow-custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999999;
+  transform: translate3d(-100px, -100px, 0);
+  margin: -18px 0 0 -18px;
+  opacity: 0;
+  will-change: transform, width, height, border;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              margin 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.2s ease;
+}
+
+.furrow-custom-cursor.visible {
+  opacity: 1;
+}
+
+.furrow-custom-cursor.bordered {
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border: 5px solid var(--furrow-red);
+  background-color: transparent !important;
+}
+
+@media (max-width: 768px) {
+  .furrow-custom-cursor {
+    display: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   HEADER (APPBAR FURROW EXACT)
+   -------------------------------------------------------------------------- */
+.furrow-app-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  pointer-events: none;
+  transition: transform 0.7s cubic-bezier(0.666, 0, 0.237, 1);
+  will-change: transform;
+}
+
+.furrow-app-bar.visible {
+  transform: translateY(0);
+}
+
+.furrow-app-bar.hidden {
+  transform: translateY(-131px);
+}
+
+.furrow-header-container {
+  max-width: 1234px;
+  margin: 0 auto;
+  padding: 54px 32px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  pointer-events: none;
+}
+
+.furrow-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.brand-title {
+  font-family: var(--furrow-font);
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--furrow-text);
+  line-height: 1;
+}
+
+.brand-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--furrow-red);
+}
+
+.furrow-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  pointer-events: auto;
+}
+
+.furrow-theme-dot-btn {
+  background: transparent;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 6px 0;
+}
+
+.theme-indicator-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--furrow-text);
+  transition: background-color 0.2s ease;
+}
+
+.theme-indicator-label {
+  font-family: var(--furrow-font-mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--furrow-text);
+  opacity: 0.7;
+}
+
+/* Furrow Signature 2-Bar Button */
+.furrow-menu-btn {
+  position: relative;
+  display: block;
+  text-align: left;
+  width: 75px;
+  height: 63px;
+  padding: 20px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.furrow-bars {
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+  width: 35px;
+  height: 23px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.furrow-bar {
+  display: block;
+  width: 35px;
+  height: 7px;
+  background: var(--furrow-text);
+  transition: transform 0.25s ease, background-color 0.2s ease;
+}
+
+.furrow-menu-btn.open .furrow-bar-1 {
+  transform: translateY(8px) rotate(45deg);
+  background: #ffffff;
+}
+
+.furrow-menu-btn.open .furrow-bar-2 {
+  transform: translateY(-8px) rotate(-45deg);
+  background: #ffffff;
+}
+
+.menu-hover-label {
+  font-family: var(--furrow-font-mono);
+  font-weight: 700;
+  font-size: 1.25rem;
+  position: absolute;
+  top: 50%;
+  right: 80px;
+  transform: translateY(-50%);
+  opacity: 0;
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
+  pointer-events: none;
+  color: var(--furrow-text);
+}
+
+.furrow-menu-btn:hover .menu-hover-label {
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .furrow-header-container {
+    padding: 32px 20px 0;
+  }
+  .menu-hover-label {
+    display: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   HERO BANNER (FURROW EXACT)
+   -------------------------------------------------------------------------- */
+.furrow-banner-section {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  margin-bottom: 305px;
+  background: var(--furrow-bg);
+}
+
+@media (max-width: 768px) {
+  .furrow-banner-section {
+    margin-bottom: 90px;
+  }
+}
+
+.furrow-video-container {
+  height: 100%;
+  width: 100%;
+}
+
+.furrow-banner-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.furrow-canvas-overlay {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  z-index: 2;
+}
+
+.furrow-banner-title {
+  position: absolute;
+  bottom: -93px;
+  left: -20px;
+  font-size: 420px;
+  font-size: 26.25rem;
+  pointer-events: none;
+  line-height: 0.6714285714;
+  margin: 0;
+  z-index: 3;
+  user-select: none;
+  font-family: var(--furrow-font);
+  font-weight: 900;
+  color: var(--furrow-text);
+}
+
+.furrow-banner-title span {
+  display: block;
+  will-change: transform;
+}
+
+@media (max-width: 1023px) {
+  .furrow-banner-title {
+    left: -10px;
+    bottom: -63px;
+    font-size: 280px;
+    font-size: 17.5rem;
+    line-height: 0.6821428571;
+  }
+}
+
+@media (max-width: 768px) {
+  .furrow-banner-title {
+    left: -6px;
+    bottom: -36px;
+    max-width: calc(100% + 6px);
+    font-size: 160px;
+    font-size: 10rem;
+    line-height: 0.68125;
+    overflow: hidden;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   CONTENT / STATEMENT (FURROW EXACT)
+   -------------------------------------------------------------------------- */
+.furrow-content-section {
+  max-width: 1234px;
+  padding: 0 32px;
+  margin: 0 auto 210px;
+}
+
+@media (max-width: 768px) {
+  .furrow-content-section {
+    margin-bottom: 107px;
+    padding: 0 20px;
+  }
+}
+
+.furrow-content-wrapper {
+  margin-left: 8.333%;
+  width: calc(58.333% - 32px);
+}
+
+@media (max-width: 1023px) {
+  .furrow-content-wrapper {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+.furrow-content-text {
+  margin: 0;
+  font-size: 2.625rem;
+  line-height: 1;
+  font-weight: 500;
+  max-width: 640px;
+  color: var(--furrow-text);
+}
+
+@media (max-width: 768px) {
+  .furrow-content-text {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  .furrow-content-text br {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   FEATURED PROJECT (FURROW EXACT)
+   -------------------------------------------------------------------------- */
+.furrow-featured-section {
+  position: relative;
+  margin-bottom: 200px;
+}
+
+@media (max-width: 768px) {
+  .furrow-featured-section {
+    margin-bottom: 100px;
+  }
+}
+
+.furrow-project-anchor {
+  display: block;
+  width: 100%;
+  height: 480px;
+  margin: 0 0 215px;
+  cursor: pointer;
+  position: relative;
+}
+
+@media (max-width: 768px) {
+  .furrow-project-anchor {
+    height: 190px;
+    margin-bottom: 208px;
+  }
+}
+
+.furrow-project-info {
+  margin-left: 8.333%;
+  width: 83.333%;
+  position: relative;
+}
+
+.furrow-project-info h3,
+.project-meta-info {
+  position: absolute;
+  top: 75px;
+  z-index: 1;
+  font-family: var(--furrow-font-mono);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.project-meta-info {
+  right: 0;
+}
+
+.project-meta-info h4 {
+  font-family: var(--furrow-font-mono);
+  display: inline-block;
+  font-size: 0.875rem;
+  line-height: 23px;
+  margin-left: 32px;
+  font-weight: 700;
+}
+
+.project-meta-info h4:first-child {
+  margin-left: 0;
+}
+
+@media (max-width: 1023px) {
+  .furrow-project-info {
+    margin-left: 0;
+    width: 83.333%;
+  }
+  .project-meta-info {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .furrow-project-info h3 {
+    font-size: 1.125rem;
+    line-height: 1.2777777778;
+    top: 17px;
+  }
+}
+
+.furrow-project-title {
+  position: absolute;
+  top: 347px;
+  left: -3px;
+  z-index: 1;
+  font-size: clamp(3rem, 7vw, 6.5rem);
+  font-weight: 900;
+  line-height: 0.72;
+  margin: 0;
+  color: var(--furrow-text);
+}
+
+.arrow-wrap {
+  display: block;
+  overflow: hidden;
+  margin: 25px 0 0 3px;
+  height: 57px;
+  width: 101px;
+}
+
+.arrow-wrap svg path {
+  stroke: var(--furrow-text);
+}
+
+@media (max-width: 768px) {
+  .furrow-project-title {
+    top: 166px;
+    left: 0;
+    font-size: 3.75rem;
+    line-height: 0.7166666667;
+  }
+  .arrow-wrap {
+    margin: 10px 0 0 2px;
+    width: 76.19px;
+    height: 43px;
+  }
+}
+
+.furrow-video-preview {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 480px;
+  margin: 0;
+}
+
+.featured-preview-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 1023px) {
+  .furrow-video-preview {
+    width: calc(100% + 64px);
+    margin-left: -32px;
+  }
+}
+
+@media (max-width: 768px) {
+  .furrow-video-preview {
+    height: 190px;
+  }
+}
+
+/* Furrow All Projects Button */
+.furrow-menu-container {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .furrow-menu-container {
+    justify-content: flex-start;
+  }
+}
+
+.furrow-all-projects-btn {
+  width: calc(25% - 30px);
+  min-width: 220px;
+  background-color: var(--furrow-red);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  height: 63px;
+  padding: 20px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.furrow-all-projects-btn span {
+  font-family: var(--furrow-font-mono);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--furrow-bg);
+}
+
+.furrow-all-projects-btn .btn-bars {
+  width: 35px;
+  height: 23px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.furrow-all-projects-btn .btn-bar {
+  display: block;
+  width: 35px;
+  height: 7px;
+  background: var(--furrow-bg);
+}
+
+@media (max-width: 768px) {
+  .furrow-all-projects-btn {
+    height: 47px;
+    max-width: 215px;
+    padding: 12px 20px;
+  }
+  .furrow-all-projects-btn span {
+    font-size: 1.125rem;
+  }
+  .furrow-all-projects-btn .btn-bar {
+    width: 26px;
+    height: 5px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   ABOUT SECTION & ACCORDION (FURROW EXACT)
+   -------------------------------------------------------------------------- */
+.furrow-about-section {
+  margin-bottom: 200px;
+}
+
+@media (max-width: 768px) {
+  .furrow-about-section {
+    margin-bottom: 86px;
+  }
+}
+
+.furrow-about-container {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+@media (max-width: 1023px) {
+  .furrow-about-container {
+    flex-direction: column;
+  }
+}
+
+.furrow-about-text-wrapper {
+  margin-left: 8.333%;
+  width: 58.333%;
+}
+
+.furrow-about-text-wrapper h2 {
+  margin: 0 0 44px 0;
+  max-width: 600px;
+  font-size: 2.625rem;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--furrow-text);
+}
+
+.furrow-about-text-wrapper p {
+  max-width: 448px;
+  margin: 6.9px 0;
+  line-height: 1.2777777778;
+  color: var(--furrow-text);
+  opacity: 0.85;
+}
+
+@media (max-width: 1023px) {
+  .furrow-about-text-wrapper {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .furrow-about-text-wrapper h2 {
+    font-size: 1.5rem;
+    margin-bottom: 34px;
+  }
+}
+
+.furrow-services-wrapper {
+  margin-left: 8.333%;
+  width: 25%;
+  padding-top: 15px;
+  padding-left: 30px;
+}
+
+.furrow-services-wrapper h3 {
+  font-family: var(--furrow-font-mono);
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin: 0 0 16px 0;
+  color: var(--furrow-text);
+}
+
+@media (max-width: 1023px) {
+  .furrow-services-wrapper {
+    margin-left: 0;
+    padding-left: 0;
+    width: 100%;
+    margin-top: 40px;
+  }
+}
+
+.furrow-accordion-toggle {
+  font-family: var(--furrow-font-mono);
+  font-weight: 700;
+  font-size: 0.875rem;
+  position: relative;
+  display: block;
+  padding: 27px 0 0 35px;
+  line-height: 15px;
+  color: var(--furrow-red);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: color 0.1s ease-in-out;
+}
+
+.furrow-accordion-toggle::before,
+.furrow-accordion-toggle::after {
+  content: '';
+  position: absolute;
+  display: block;
+  top: 50%;
+  width: 18px;
+  height: 4px;
+  margin-top: 11.5px;
+  background: var(--furrow-red);
+  transition: all 0.15s ease-in-out;
+}
+
+.furrow-accordion-toggle::before {
+  left: 0;
+  transform: rotate(45deg);
+}
+
+.furrow-accordion-toggle::after {
+  left: 10px;
+  transform: rotate(-45deg);
+}
+
+.furrow-accordion-toggle[aria-expanded='true']::before,
+.furrow-accordion-toggle[aria-expanded='true']::after {
+  width: 11px;
+  transform: rotate(0deg);
+}
+
+.furrow-accordion-toggle[aria-expanded='true']::before {
+  left: 2px;
+}
+
+.furrow-accordion-toggle[aria-expanded='true']::after {
+  left: 13px;
+}
+
+.furrow-accordion-content {
+  padding-left: 35px;
+  font-size: 0.875rem;
+  line-height: 1.0714285714;
+  letter-spacing: 0.5px;
+  overflow: hidden;
+  color: var(--furrow-red);
+}
+
+.furrow-accordion-content p {
+  margin: 6.1px 0 0;
+}
+
+/* --------------------------------------------------------------------------
+   CONTACT SECTION (FURROW EXACT)
+   -------------------------------------------------------------------------- */
+.furrow-contact-section {
+  padding: 0 0 100px;
+  color: var(--furrow-red);
+}
+
+.furrow-contact-grid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 120px;
+}
+
+.furrow-contact-grid .column {
+  width: 33.333%;
+}
+
+.furrow-contact-grid .column.social-links {
+  text-align: right;
+}
+
+.contact-text {
+  font-family: var(--furrow-font-mono);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 28px;
+  display: inline-block;
+  color: var(--furrow-red);
+  text-decoration: none;
+}
+
+.furrow-contact-grid a.contact-text:hover {
+  color: var(--furrow-text);
+}
+
+@media (max-width: 1023px) {
+  .furrow-contact-grid {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 30px;
+    padding-bottom: 60px;
+  }
+  .furrow-contact-grid .column {
+    width: 100%;
+  }
+  .furrow-contact-grid .column.social-links {
+    text-align: left;
+  }
+}
+
+/* Minimal Bottom Bar */
+.furrow-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(234, 40, 30, 0.2);
+  padding-top: 36px;
+}
+
+.bottom-logo {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--furrow-text);
+  cursor: pointer;
+}
+
+.bottom-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.bottom-menu-btn span {
+  font-family: var(--furrow-font-mono);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--furrow-text);
+}
+
+.bottom-menu-btn .btn-bars {
+  width: 35px;
+  height: 23px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bottom-menu-btn .btn-bar {
+  display: block;
+  width: 35px;
+  height: 7px;
+  background: var(--furrow-text);
+}
+
+/* --------------------------------------------------------------------------
+   FULLSCREEN RED MENU (FURROW EXACT)
+   -------------------------------------------------------------------------- */
+.furrow-menu-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--furrow-red);
+  color: #ffffff;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.furrow-menu-container {
+  max-width: 1234px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 54px 32px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.furrow-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.furrow-menu-header h3 {
+  font-family: var(--furrow-font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  color: #ffffff;
+}
+
+.furrow-menu-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 10px;
+}
+
+.furrow-menu-close-btn span {
+  font-family: var(--furrow-font-mono);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.close-x {
+  position: relative;
+  width: 35px;
+  height: 23px;
+}
+
+.close-bar {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 35px;
+  height: 7px;
+  background: #ffffff;
+}
+
+.close-bar-1 {
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.close-bar-2 {
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+.furrow-menu-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  flex: 1;
+}
+
+.furrow-menu-nav {
+  z-index: 2;
+}
+
+.furrow-menu-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.furrow-menu-item {
+  margin: 8px 0;
+}
+
+.menu-link-btn {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-family: var(--furrow-font);
+  font-size: clamp(2.5rem, 5.5vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding: 4px 0;
+  text-transform: lowercase;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.arrow-container {
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+}
+
+.menu-link-arrow path {
+  stroke: #ffffff;
+}
+
+.menu-link-btn:hover {
+  transform: translateX(16px);
+}
+
+.menu-link-btn:hover .arrow-container {
+  width: 80px;
+  opacity: 1;
+}
+
+.furrow-menu-video-pane {
+  position: absolute;
+  right: 60px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 440px;
+  height: 290px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.menu-video-frame {
+  width: 100%;
+  height: 100%;
+}
+
+.menu-reveal-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 1023px) {
+  .furrow-menu-video-pane {
+    display: none;
+  }
+}
+
+.furrow-menu-footer {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.menu-footer-link {
+  font-family: var(--furrow-font-mono);
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.menu-footer-link:hover {
+  text-decoration: underline;
+}
+
+.menu-footer-copy {
+  margin-left: auto;
+  font-family: var(--furrow-font-mono);
+  font-weight: 700;
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
+@media (max-width: 768px) {
+  .furrow-menu-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .menu-footer-copy {
+    margin-left: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   SITE OF THE DAY / RIBBON BADGE (FURROW EXACT)
+   -------------------------------------------------------------------------- */
+.furrow-site-of-day-badge {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  z-index: 200;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.furrow-site-of-day-badge:hover {
+  transform: translateY(-50%) translateX(-4px);
+}
+
+.badge-ribbon {
+  background: var(--furrow-text);
+  color: var(--furrow-bg);
+  padding: 18px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+.badge-letter {
+  font-family: var(--furrow-font);
+  font-weight: 900;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.badge-label {
+  font-family: var(--furrow-font-mono);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+}
+
+@media (max-width: 768px) {
+  .furrow-site-of-day-badge {
+    display: none;
+  }
+}

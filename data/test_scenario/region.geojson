@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              85.845,
+              20.445
+            ],
+            [
+              85.915,
+              20.445
+            ],
+            [
+              85.915,
+              20.492
+            ],
+            [
+              85.845,
+              20.492
+            ],
+            [
+              85.845,
+              20.445
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Mahanadi Delta Urban Flood Basin",
+        "hazard": "Category-4 Riverine Inundation",
+        "status": "RED_ALERT"
+      }
+    }
+  ]
+}

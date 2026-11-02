@@ -1,8 +1,17 @@
-\documentclass[conference]{IEEEtran}
+\documentclass[10pt, conference, letterpaper]{IEEEtran}
 \IEEEoverridecommandlockouts
 
-% Essential mathematical and formatting packages
-\usepackage{cite}
+% IEEE Key Formatting Specifications:
+% 1. Times New Roman font for body and math
+% 2. 10-point body text size (set in documentclass)
+% 3. Exact IEEE margins: 0.625 in left/right, 0.75 in top, 1.0 in bottom
+% 4. Numbered citations in square brackets like [1]
+\usepackage{times}
+\usepackage{mathptmx} % Times New Roman math font
+\usepackage[letterpaper, left=0.625in, right=0.625in, top=0.75in, bottom=1.0in]{geometry}
+\usepackage{cite}     % IEEE bracketed numbered citations [1], [2]--[4]
+
+% Essential mathematical, algorithmic, and tabular packages
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{algorithmic}
 \usepackage{graphicx}

@@ -17,6 +17,18 @@ This directory contains the complete academic research paper for **ResQ-Net: A H
 
 ---
 
+## 📐 IEEE Key Formatting Specifications (Strictly Enforced)
+
+This paper is engineered to comply with the official **IEEE Conference Author Guidelines**:
+- **Typography & Font:** **Times New Roman** for both body text and mathematical notation (`times` and `mathptmx`).
+- **Body Font Size:** Exactly **10-point** (`10pt` specified in `\documentclass[10pt, conference, letterpaper]{IEEEtran}`).
+- **Page Margins:** Exactly **0.625 inches (15.9 mm)** on left and right sides, **0.75 inches** top, and **1.0 inch** bottom via `geometry` package.
+- **Citation Format:** Numbered citations in standard square brackets (`[1]`, `[2]--[4]`) via `cite` package.
+- **Columns:** Standard IEEE **Two-Column** layout.
+- **Embedded Visuals:** High-resolution multi-tier architecture diagram (`fig1.png`) included in the directory and referenced via `\includegraphics`.
+
+---
+
 ## How to Compile & Submit
 
 ### Option 1: Overleaf (Recommended — No installation needed)

@@ -30,8 +30,10 @@ const FurrowContact = ({ onOpenMenu }) => {
           </div>
 
           <address className="column contact-text">
-            Department of Computer Science<br />
-            B-Tech Capstone Project, 2025
+            Department of Information Technology<br />
+            B.Tech Capstone Project • 2025<br />
+            Team: Mukut Kumar, Kapil, Shivam Kumar<br />
+            Faculty Guide: Dr. Sanjeet Kumar
           </address>
 
           <div className="column social-links">

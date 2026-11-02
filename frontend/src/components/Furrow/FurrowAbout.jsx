@@ -76,8 +76,9 @@ const FurrowAbout = () => {
           </h2>
           <p>
             Everybody’s got a story. And we don’t stop until we’ve uncovered
-            every life cut off by the floodwaters. Built as a B-Tech Capstone
-            project, we’re ready to dig in and get our hands dirty—are you?
+            every life cut off by the floodwaters. Built as a B.Tech Information Technology
+            capstone project by Mukut Kumar, Kapil, and Shivam Kumar under the
+            supervision of Dr. Sanjeet Kumar, we’re ready to dig in and get our hands dirty—are you?
           </p>
         </div>
 

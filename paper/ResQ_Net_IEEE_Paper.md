@@ -1,7 +1,8 @@
 # ResQ-Net: A Hierarchical Dual-Modality Remote Sensing and Multi-Criteria Decision Framework for Disaster Survivor Localization and Dynamic Rescue Dispatch
 
-**Author:** Mukut Kumar  
-**Affiliation:** Department of Computer Science and Engineering, B-Tech Capstone Project  
+**Authors:** Mukut Kumar, Kapil, Shivam Kumar  
+**Faculty Supervisor:** Dr. Sanjeet Kumar  
+**Department:** Department of Information Technology, B.Tech Final Year Capstone Project  
 **Author Email:** mukutkumar842@gmail.com  
 **Format:** IEEE Two-Column Conference Paper Format  
 
@@ -216,6 +217,9 @@ In this paper, we introduced **ResQ-Net**, a comprehensive framework uniting dua
 
 Future extensions will explore the integration of onboard Edge TPU accelerators directly onto micro-UAV airframes and acoustic sensor arrays for detecting trapped individuals concealed beneath collapsed building debris.
 
+## ACKNOWLEDGMENT
+The authors express sincere gratitude to **Dr. Sanjeet Kumar**, faculty supervisor in the **Department of Information Technology**, for invaluable mentorship, algorithmic direction, and technical guidance during the design, development, and evaluation of this B.Tech capstone project.
+
 ---
 
 ## REFERENCES
@@ -237,3 +241,4 @@ Future extensions will explore the integration of onboard Edge TPU accelerators 
 16. M. S. Rahnemoonfar et al., "FloodNet: A High-Resolution Aerial Imagery Dataset for Post-Flood Scene Understanding," *IEEE Access*, vol. 9, pp. 89644–89654, 2021.
 17. T.-Y. Lin et al., "Feature Pyramid Networks for Object Detection," in *Proc. CVPR*, 2017, pp. 2117–2125.
 18. S. Hazirbas et al., "FuseNet: Incorporating Depth into Semantic Segmentation via Fusion-Based CNN Architecture," in *Proc. ACCV*, 2016, pp. 213–228.
+

@@ -1,6 +1,6 @@
 import React from 'react';
-import FurrowLanding from './Furrow/FurrowLanding';
+import WebTechLanding from './WebTech/WebTechLanding';
 
 export default function LandingPage({ onLaunchDashboard }) {
-  return <FurrowLanding onLaunchDashboard={onLaunchDashboard} />;
+  return <WebTechLanding onLaunchDashboard={onLaunchDashboard} />;
 }

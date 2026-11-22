@@ -88,27 +88,30 @@ The ResQ-Net architectural pipeline comprises five interdependent computational 
 % =========================================================================
 % ResQ-Net End-to-End Architecture Diagram (Native TikZ Vector Graphic)
 % 100% Self-Contained, Zero Image Upload Required, Zero Overlaps / Collisions
+% Explicit bounding box and outside-routing channels prevent any text clipping.
 % =========================================================================
 \resizebox{0.98\textwidth}{!}{%
 \begin{tikzpicture}[
     x=1cm, y=1cm,
     >=Stealth,
     font=\small\sffamily,
+    % Explicit Canvas Bounding Box to prevent top/bottom clipping
+    use as bounding box, (-0.8, 0.4) rectangle (17.2, 10.2),
     % Box Styles (Fixed uniform height and width)
-    box/.style={draw, rounded corners=4pt, align=center, inner sep=4pt, line width=0.8pt, minimum height=1.25cm, text width=2.65cm},
+    box/.style={draw, rounded corners=4pt, align=center, inner sep=4pt, line width=0.8pt, minimum height=1.30cm, text width=2.65cm},
     sat/.style={box, fill=blue!8, draw=blue!75!black},
     uav/.style={box, fill=orange!10, draw=orange!80!black},
     opt/.style={box, fill=teal!10, draw=teal!80!black},
     % Panel container styles
-    panel/.style={draw, dashed, rounded corners=6pt, line width=0.8pt},
+    panel/.style={draw, dashed, rounded corners=6pt, line width=0.85pt},
     % Arrow styles
     arr/.style={->, line width=1.1pt, draw=gray!75!black},
     linkarr/.style={->, line width=1.2pt}
 ]
 
 % ==================== PANEL 1: SATELLITE (BLUE) ====================
-\draw[panel, draw=blue!60!black, fill=blue!2] (0.0, 7.2) rectangle (16.8, 9.6);
-\node[fill=blue!15, draw=blue!70!black, rounded corners=4pt, text=blue!90!black, font=\footnotesize\bfseries, minimum width=16.6cm, minimum height=0.48cm] at (8.4, 9.32) {Level 1: Macro-Scale Satellite Flood Inundation Mapping (SegFormer-B3 \& Xception Filter)};
+\draw[panel, draw=blue!60!black, fill=blue!2] (0.0, 7.2) rectangle (16.8, 9.8);
+\node[fill=blue!15, draw=blue!75!black, line width=0.8pt, rounded corners=3pt, font=\small\bfseries\color{blue!90!black}, inner sep=4pt] at (8.4, 9.35) {LEVEL 1: MACRO-SCALE SATELLITE FLOOD INUNDATION MAPPING (SEGFORMER-B3 \& XCEPTION FILTER)};
 
 % Nodes Level 1
 \node[sat] (s1) at (1.6, 8.15) {\textbf{Satellite Ingestion}\\Sentinel-2 / Landsat\\$1,000\text{ km}^2$ Synoptic};
@@ -124,12 +127,12 @@ The ResQ-Net architectural pipeline comprises five interdependent computational 
 \draw[arr] (s4) -- (s5);
 
 % ==================== CHANNEL 1: LEVEL 1 -> LEVEL 2 ====================
-\draw[linkarr, draw=blue!85!black] (s5.south) -- (15.2, 6.8) -- (1.6, 6.8) -- (1.6, 5.58);
-\node[fill=white, draw=blue!75!black, line width=0.7pt, rounded corners=3pt, font=\scriptsize\bfseries\color{blue!90!black}, inner sep=3pt] at (8.4, 6.8) {Prioritized Inundation Centroids $\{\Omega_k\}$ $\blacktriangleright$};
+\draw[linkarr, draw=blue!85!black] (s5.south) -- (15.2, 6.75) -- (-0.3, 6.75) -- (-0.3, 4.95) -- (u1.west);
+\node[fill=white, draw=blue!75!black, line width=0.8pt, rounded corners=3pt, font=\scriptsize\bfseries\color{blue!90!black}, inner sep=3pt] at (8.4, 6.75) {Prioritized Inundation Centroids $\{\Omega_k\}$ $\blacktriangleright$};
 
 % ==================== PANEL 2: UAV RECONNAISSANCE (ORANGE) ====================
-\draw[panel, draw=orange!60!black, fill=orange!2] (0.0, 4.0) rectangle (16.8, 6.4);
-\node[fill=orange!15, draw=orange!80!black, rounded corners=4pt, text=orange!90!black, font=\footnotesize\bfseries, minimum width=16.6cm, minimum height=0.48cm] at (8.4, 6.12) {Level 2: Micro-Scale Multi-Spectral UAV Survivor Detection \& Localization (VFNet \& EKF)};
+\draw[panel, draw=orange!60!black, fill=orange!2] (0.0, 4.0) rectangle (16.8, 6.5);
+\node[fill=orange!15, draw=orange!85!black, line width=0.8pt, rounded corners=3pt, font=\small\bfseries\color{orange!90!black}, inner sep=4pt] at (8.4, 6.10) {LEVEL 2: MICRO-SCALE MULTI-SPECTRAL UAV SURVIVOR DETECTION \& STATE ESTIMATION (VFNET \& EKF)};
 
 % Nodes Level 2
 \node[uav] (u1) at (1.6, 4.95) {\textbf{Autonomous UAV}\\Archimedean Spiral\\Sortie Trajectory};
@@ -145,12 +148,12 @@ The ResQ-Net architectural pipeline comprises five interdependent computational 
 \draw[arr] (u4) -- (u5);
 
 % ==================== CHANNEL 2: LEVEL 2 -> LEVEL 3 ====================
-\draw[linkarr, draw=orange!85!black] (u5.south) -- (15.2, 3.6) -- (1.6, 3.6) -- (1.6, 2.38);
-\node[fill=white, draw=orange!80!black, line width=0.7pt, rounded corners=3pt, font=\scriptsize\bfseries\color{orange!90!black}, inner sep=3pt] at (8.4, 3.6) {Survivor Geodetic Coordinates $(\phi_i, \lambda_i)$ $\blacktriangleright$};
+\draw[linkarr, draw=orange!85!black] (u5.south) -- (15.2, 3.55) -- (-0.3, 3.55) -- (-0.3, 1.75) -- (o1.west);
+\node[fill=white, draw=orange!80!black, line width=0.8pt, rounded corners=3pt, font=\scriptsize\bfseries\color{orange!90!black}, inner sep=3pt] at (8.4, 3.55) {Survivor Geodetic Coordinates $(\phi_i, \lambda_i)$ $\blacktriangleright$};
 
 % ==================== PANEL 3: TRIAGE & ROUTING (TEAL) ====================
-\draw[panel, draw=teal!60!black, fill=teal!2] (0.0, 0.8) rectangle (16.8, 3.2);
-\node[fill=teal!15, draw=teal!80!black, rounded corners=4pt, text=teal!90!black, font=\footnotesize\bfseries, minimum width=16.6cm, minimum height=0.48cm] at (8.4, 2.92) {Level 3: Multi-Criteria Humanitarian Triage Prioritization \& Capacitated Fleet Routing (M-DCVRPTW)};
+\draw[panel, draw=teal!60!black, fill=teal!2] (0.0, 0.8) rectangle (16.8, 3.3);
+\node[fill=teal!15, draw=teal!85!black, line width=0.8pt, rounded corners=3pt, font=\small\bfseries\color{teal!90!black}, inner sep=4pt] at (8.4, 2.90) {LEVEL 3: MULTI-CRITERIA HUMANITARIAN TRIAGE PRIORITIZATION \& FLEET DISPATCH (TOPSIS \& M-DCVRPTW)};
 
 % Nodes Level 3
 \node[opt] (o1) at (1.6, 1.75) {\textbf{Survivor Clusters}\\Depth $d_i$, Mobility $m_i$\\Vulnerability Metric $\omega_i$};

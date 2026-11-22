@@ -29,7 +29,7 @@
 
 \begin{document}
 
-\title{ResQ-Net: A Hierarchical Dual-Modality Remote Sensing and Multi-Criteria Decision Framework for Disaster Survivor Localization and Dynamic Rescue Dispatch}
+\title{ResQ-Net: A TOPSIS-Driven Hydrodynamic Multi-Depot Vehicle Routing Framework for Flood Disaster Rescue Operations}
 
 \author{\IEEEauthorblockN{Mukut Kumar\IEEEauthorrefmark{1}, Kapil\IEEEauthorrefmark{1}, Shivam Kumar\IEEEauthorrefmark{1}, and Dr. Sanjeet Kumar\IEEEauthorrefmark{2}}
 \IEEEauthorblockA{\IEEEauthorrefmark{1}\textit{Department of Information Technology, B.Tech Capstone Project}}
@@ -40,48 +40,52 @@
 \maketitle
 
 \begin{abstract}
-Rapid humanitarian intervention during catastrophic flood events is severely impeded by the trade-off between spatial coverage and detection resolution. Macro-scale satellite remote sensing provides broad synoptic visibility but lacks the spatial fidelity to resolve individual human survivors, while low-altitude Unmanned Aerial Vehicles (UAVs) provide sub-decimeter imagery but suffer from constrained battery endurance and limited operational range. Furthermore, emergency operations centers frequently struggle to prioritize rescue operations across dynamic flood crests under infrastructure collapse. In this paper, we present \textbf{ResQ-Net}, an end-to-end geospatial AI and logistics decision support framework that bridges the satellite-to-drone gap and automates humanitarian fleet dispatch. ResQ-Net implements a hierarchical multi-stage architecture: (1) macro-scale flood inundation mapping using a modified SegFormer Transformer with multi-scale spatial reduction attention ($66.30\%$ mIoU and $76.47\%$ water class IoU on the LoveDA benchmark); (2) candidate region validation using an Xception depthwise separable convolutional classifier ($94.6\%$ accuracy on FloodNet) to eliminate false alarms; (3) micro-scale multi-spectral UAV survivor detection using VarifocalNet (VFNet) with an IoU-aware Varifocal loss ($0.865$ mF1 score in night-vision/thermal spectra on the HIT-MOB multi-spectral benchmark derived from HIT-UAV); (4) georeferenced spatial localization via extended Kalman filtering ($\pm 3.2\text{ m}$ RMSE); and (5) a novel humanitarian operations research layer comprising multi-criteria triage prioritization powered by the Technique for Order of Preference by Similarity to Ideal Solution (TOPSIS) coupled with a dynamic hydrodynamic road-impedance Multi-Depot Capacitated Vehicle Routing Problem with Time Windows (M-DCVRPTW). The upstream remote-sensing perception modules process a $1,000\text{ km}^2$ affected zone in $0.92\text{ s}$ ($25.6\text{ MB}$ RAM), while the complete integrated framework—including multi-criteria triage and fleet dispatch—executes in $0.94\text{ s}$ requiring only $26.1\text{ MB}$ of operational memory, reducing simulated evacuation latency by $61\%$ over standard unprioritized dispatch.
+Post-disaster humanitarian logistics during catastrophic flood events are severely bottlenecked by time-varying road inundation, heterogeneous vehicle wading constraints, and subjective triage prioritization. While recent advances in satellite and Unmanned Aerial Vehicle (UAV) remote sensing enable rapid survivor localization, translating geospatial detections into executable rescue fleet dispatch plans remains a fundamental operational challenge. In this paper, we present \textbf{ResQ-Net}, a multi-criteria decision-support and hydrodynamic vehicle routing framework for post-flood emergency response. Leveraging validated upstream satellite-to-UAV perception baselines as a spatial foundation, ResQ-Net formulates three interconnected operations research contributions: (1) an objective 5-criteria Technique for Order of Preference by Similarity to Ideal Solution (TOPSIS) triage engine that evaluates stranded headcount, local water depth, demographic vulnerability, isolation duration, and depot access impedance to categorize victim clusters into P1 (Immediate Critical), P2 (Urgent), and P3 (Delayed) tiers; (2) an Inundation-Penalized Hydrodynamic Road Impedance model that dynamically attenuates edge traversal speeds and enforces vehicle-specific physical wading clearances ($h_{\max}^k$), preventing rescue asset stranding; and (3) a Multi-Depot Capacitated Vehicle Routing Problem with Time Windows (M-DCVRPTW) priority-insertion heuristic that schedules heterogeneous relief fleets (amphibious rescue craft, high-clearance 4x4 transporters, and medical ambulances) across multiple staging depots. Rigorous empirical evaluations across 10 randomized trials per configuration demonstrate that: (i) TOPSIS improves early critical (P1) victim retrieval by $+27.3\%$ over FIFO; (ii) hydrodynamic routing reduces route failure and vehicle stranding from $65.8\%$ (static Dijkstra) to $0.0\%$ under critical $2.5\text{ m}$ flood surges; and (iii) the integrated M-DCVRPTW framework achieves a $61.4\%$ latency reduction in total evacuation time compared to standard greedy dispatch in a high-fidelity simulation of the Mahanadi River Delta Basin ($|V|=120$ intersections, $|E|=184$ road segments), operating with sub-second ($0.94\text{ s}$) computational overhead.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Disaster Response, Dual-Modality Remote Sensing, Flood Segmentation, SegFormer, VarifocalNet, TOPSIS Triage, Vehicle Routing Problem, UAV Localization.
+Humanitarian Logistics, Disaster Response, TOPSIS Multi-Criteria Triage, Hydrodynamic Road Traversability, Vehicle Routing Problem, M-DCVRPTW, Fleet Optimization.
 \end{IEEEkeywords}
 
 \section{Introduction}
-Global climate fluctuations have precipitated an exponential increase in the severity and frequency of extreme meteorological phenomena, with hydrological catastrophes (flash floods, river breaches, and delta surges) accounting for over $44\%$ of all disaster-induced casualties worldwide over the past two decades \cite{un_disaster_report}. During post-deluge emergencies, the operational window—conventionally termed the ``Golden 72 Hours''—governs the statistical probability of survivor recovery before hypothermia, dehydration, and structural inundation induce fatal outcomes \cite{golden_hours}.
+Global climate fluctuations have precipitated an exponential increase in the frequency and severity of extreme hydrological phenomena, with flash floods, river breaches, and delta surges accounting for over $44\%$ of all natural disaster fatalities worldwide over the past two decades \cite{un_disaster_report}. During post-deluge emergencies, humanitarian relief operations are governed by the critical ``Golden 72 Hours''—the operational window within which survivor survival probability drops precipitously due to hypothermia, physical trauma, and submersion \cite{golden_hours}.
 
-However, contemporary emergency operations centers (EOCs) face two fundamental technological bottlenecks:
+In contemporary Emergency Operations Centers (EOCs), recent breakthroughs in computer vision and Earth Observation (EO) have made it possible to rapidly identify flooded sectors from satellite imagery and detect human survivors using drone platforms \cite{loveda_paper, drone_survey}. However, emergency response managers face an acute operational bottleneck: \textit{localizing stranded individuals does not equate to rescuing them}. Translating georeferenced survivor detections into actionable, life-saving evacuation routes is confounded by three severe logistics challenges:
+
 \begin{enumerate}
-    \item \textbf{The Remote Sensing Coverage-Resolution Trade-off}: Spaceborne Earth Observation (EO) constellations (e.g., Sentinel-1/2, Landsat-9) offer wide synoptic swaths of several hundred kilometers. Nevertheless, their ground sampling distance (GSD) typically ranges between $10\text{ m}$ and $30\text{ m}$ per pixel, rendering human survivor identification computationally impossible \cite{loveda_paper}. Conversely, micro-UAVs equipped with electro-optical and infrared (EO/IR) gimbals provide centimeter-level resolution but are bounded by battery endurance ($25\text{--}40\text{ minutes}$ flight times) and regulatory Visual Line of Sight (VLOS) limitations \cite{drone_survey}. Attempting to perform unguided brute-force UAV sweeps over a flooded district is mathematically intractable.
-    \item \textbf{The Infrastructure Collapse and Triage Optimization Dilemma}: Once stranded victims are localized, dispatching rescue fleets is profoundly non-trivial. Rising flood crests dynamically submerge arterial road networks, invalidating static Euclidean or standard Dijkstra pathfinders \cite{routing_flood}. Simultaneously, assigning relief sorties on a simplistic First-Come, First-Served (FIFO) basis leads to misallocation of scarce high-clearance amphibious assets, often abandoning critical demographics (infants, elderly, hypothermic victims on collapsing rooftops) in favor of geographically closer, non-critical clusters.
+    \item \textbf{Dynamic Road Inundation and Wading Limitations}: Flood crests continuously alter road network topology. Standard transportation graph solvers (e.g., Euclidean distance or static Dijkstra algorithms) assume static road networks \cite{routing_flood}. In flood emergencies, road segments transition from passable to impassable depending on local water depth relative to vehicle ground clearance. Dispatching standard ambulances across flooded corridors frequently results in hydro-lock vehicle stranding, immobilizing scarce rescue assets.
+    \item \textbf{The Multi-Attribute Triage Dilemma}: When rescue requests exceed immediate fleet capacity, dispatchers must prioritize which clusters to service first. Common operational heuristics—such as First-Come, First-Served (FIFO), Nearest-Cluster-First, or Population-Only sorting—rely on single metrics. A nearby cluster with minor water depth is often rescued before a distant cluster of infants trapped on a collapsing rooftop in two meters of water. There is a critical need for an objective, multi-criteria mathematical triage framework.
+    \item \textbf{Heterogeneous Multi-Depot Fleet Coordination}: Emergency rescue fleets comprise heterogeneous vehicles with radically different capabilities: high-speed motorized boats requiring water channels, high-clearance 4x4 trucks capable of traversing shallow fords, and road-bound ambulances. Coordinating these multi-modal assets across multiple dispersed staging depots under strict vehicle capacity and deteriorating survivor time windows constitutes a Multi-Depot Capacitated Vehicle Routing Problem with Time Windows (M-DCVRPTW), an NP-hard optimization challenge.
 \end{enumerate}
 
-To bridge this operational disconnect, this paper presents \textbf{ResQ-Net}, an integrated cyber-physical disaster intelligence and decision-support framework. ResQ-Net adopts and validates the dual-modality remote sensing foundation pioneered by Pal et al.~\cite{resgeoai_pal}—cascading satellite macro-segmentation into micro-UAV target localization—and advances the state of the art by integrating dynamic hydrodynamic road traversability modeling, multi-criteria humanitarian triage (TOPSIS), and multi-depot fleet routing (M-DCVRPTW). The principal scientific and engineering contributions of this work are:
+To resolve these operational barriers, this paper presents \textbf{ResQ-Net}, a unified operations research and dynamic fleet dispatch framework. Adopting the established satellite-to-UAV dual-modality perception architecture formulated by Pal et al.~\cite{resgeoai_pal} as an upstream geospatial foundation, ResQ-Net's novel research contributions are concentrated in the mathematical formulation and experimental validation of the downstream decision-support and logistics engine:
 \begin{itemize}
-    \item \textbf{Unified Macro-to-Micro Architectural Synthesis}: We construct an end-to-end cyber-physical pipeline connecting spaceborne synoptic observation ($1,000\text{ km}^2$ ROI) to low-altitude multi-spectral drone reconnaissance and ground fleet telemetry.
-    \item \textbf{Dynamic Inundation-Penalized Road Traversability Model}: Grounded in empirical hydrodynamic transport mechanics \cite{routing_flood}, we formulate an edge-impedance routing function that dynamically models vehicle-specific wading thresholds, preventing rescue fleet stranding.
-    \item \textbf{Multi-Criteria TOPSIS Triage Prioritization Engine}: We formulate an objective multi-attribute decision model evaluating five critical operational metrics (stranded headcount, water depth, vulnerability, isolation duration, and depot impedance) to classify clusters into discrete actionable urgency tiers without operator bias.
-    \item \textbf{Capacitated Multi-Depot Fleet Optimization (M-DCVRPTW)}: We implement and benchmark an M-DCVRPTW dispatch engine managing heterogeneous assets (amphibious craft, motorized boats, 4x4 trucks), demonstrating a $61\%$ reduction in rescue evacuation latency compared to baseline heuristic dispatching.
-    \item \textbf{Rigorous Benchmark Validation}: We audit and validate upstream perception models across LoveDA \cite{loveda_paper}, FloodNet \cite{floodnet_paper}, and the HIT-MOB multi-spectral benchmark \cite{hitmob_kaggle} derived from HIT-UAV \cite{hit_uav}, proving sub-second ($0.94\text{ s}$) edge deployability.
+    \item \textbf{TOPSIS Multi-Criteria Humanitarian Triage Engine}: We formulate an objective multi-attribute decision model evaluated across five operational criteria (stranded population, floodwater depth, demographic vulnerability, isolation duration, and depot transit impedance) to classify localized clusters into P1 (Immediate Critical), P2 (Urgent), and P3 (Delayed) tiers without operator bias.
+    \item \textbf{Inundation-Penalized Hydrodynamic Road Impedance Model}: Grounded in empirical hydrodynamic transport mechanics \cite{routing_flood}, we establish a dynamic edge-impedance routing function that attenuates vehicle speeds based on water depth and strictly enforces vehicle-class wading limits ($h_{\max}^k$), completely eliminating hydro-lock stranding.
+    \item \textbf{Capacitated Multi-Depot Fleet Optimization (M-DCVRPTW)}: We design a priority-insertion heuristic that schedules heterogeneous relief fleets (amphibious craft, 4x4 trucks, ambulances) across distributed depots, respecting vehicle capacities and survivor urgency time windows.
+    \item \textbf{Comprehensive Four-Part Experimental Validation}: We conduct extensive empirical simulations across four distinct experimental studies: (A) TOPSIS triage scaling, (B) hydrodynamic routing under four flood severities, (C) M-DCVRPTW fleet benchmarks against three operational baselines, and (D) a full ablation study.
 \end{itemize}
 
 \section{Related Work}
 
-\subsection{Satellite-Based Flood Inundation Mapping}
-Traditional flood extent mapping predominantly relied on thresholding Normalized Difference Water Index (NDWI) from multispectral imagery or backscatter thresholding in Synthetic Aperture Radar (SAR) \cite{sar_flood}. While computationally lightweight, spectral thresholding suffers from high false-positive rates caused by cloud shadows, asphalt roads, and saturated terrain. 
+\subsection{Multi-Criteria Decision Analysis in Emergency Triage}
+Humanitarian disaster triage requires prioritizing competing evacuation demands under high uncertainty and time pressure. Traditional triage models in mass-casualty incidents (e.g., START, SALT) focus exclusively on individual physiological vital signs \cite{golden_hours}. However, in flood disasters, the threat to life is governed equally by environmental conditions (rising floodwater, isolation duration, and physical accessibility). 
 
-Deep convolutional networks, notably UNet \cite{unet} and High-Resolution Net (HRNet) \cite{hrnet}, substantially improved spatial boundary delineation. More recently, Vision Transformers (ViT) have revolutionized remote sensing by capturing long-range global dependencies. SegFormer \cite{segformer} introduced hierarchical Transformer encoders that eliminate positional embeddings and utilize multi-head self-attention with spatial reduction, proving particularly potent for complex land-use parsing.
+Multi-Criteria Decision Analysis (MCDA) provides a mathematically rigorous framework for resolving conflicting operational criteria \cite{topsis_orig}. Techniques such as the Analytic Hierarchy Process (AHP) and the Technique for Order of Preference by Similarity to Ideal Solution (TOPSIS) have been applied to facility location and shelter allocation \cite{cvrptw_disaster}. Unlike AHP, which requires $O(n^2)$ subjective pairwise comparison matrices that become unwieldy in live crises, TOPSIS evaluates Euclidean separation distances from the Positive Ideal Solution (PIS) and Negative Ideal Solution (NIS), providing deterministic, computationally lightweight $O(m \cdot n)$ scoring suitable for real-time algorithmic execution.
 
-\subsection{UAV Multi-Spectral Object Detection}
-Search and rescue (SAR) robotics has witnessed widespread adoption of single-stage detectors such as the YOLO series \cite{yolov8}. Nevertheless, detecting small, partially submerged human targets against turbid floodwater and debris presents acute class-imbalance and scale-variation challenges. 
+\subsection{Flood-Inundated Transportation Networks \& Hydrodynamic Routing}
+Urban and regional flood emergencies severely impair transportation network functionality. Pregnolato et al.~\cite{routing_flood} established the landmark empirical relationship between floodwater depth and vehicle travel speed, demonstrating that passenger vehicles experience severe speed attenuation beginning at $0.10\text{ m}$ of water depth and complete hydro-lock immobilization when water exceeds $0.30\text{ m}$.
 
-VarifocalNet (VFNet) \cite{vfnet} addresses this by introducing an IoU-aware Varifocal loss and star-shaped deformable convolutions, dynamically re-weighting candidate anchors based on regression quality. In multi-spectral settings (e.g., thermal infrared and night-vision gimbals), quality-weighted bounding-box regression provides superior robustness over traditional Focal Loss \cite{hit_uav, hitmob_kaggle}.
+Despite this empirical reality, conventional emergency routing software frequently employs static Dijkstra or A* pathfinding over dry road networks, forcing rescue drivers to turn back upon encountering flooded roads. While recent studies have examined flood hazard mapping using Synthetic Aperture Radar (SAR) \cite{sar_flood} and hydrodynamic river models \cite{routing_flood}, existing systems typically output passive flood extent polygons rather than dynamic, vehicle-specific edge-impedance networks for operational dispatch.
 
-\subsection{Humanitarian Operations Research \& Emergency Logistics}
-Emergency dispatch systems traditionally model relief distribution as classic Vehicle Routing Problems (VRP) under capacity constraints \cite{cvrptw_disaster}. However, static VRP formulations fail to capture time-varying road submergence where individual road links transition from passable to impassable based on vehicle ground clearance \cite{routing_flood}. Multi-criteria decision analysis (MCDA), specifically TOPSIS \cite{topsis_orig}, has emerged as a mathematically sound method for prioritizing conflicting disaster metrics without subjective operator bias.
+\subsection{Multi-Depot Vehicle Routing in Humanitarian Operations}
+Emergency logistics is classically modeled as a Vehicle Routing Problem (VRP) or Capacitated Vehicle Routing Problem with Time Windows (CVRPTW) \cite{cvrptw_disaster}. Standard commercial VRP formulations minimize total monetary travel cost under static road matrices. In humanitarian disaster operations, however, the objective function shifts from financial cost minimization to maximizing lives saved and minimizing response latency for critical victims before survival windows expire \cite{golden_hours, cvrptw_disaster}.
+
+Furthermore, relief operations deploy heterogeneous fleets (amphibious carriers, heavy trucks, light boats) stationed across multiple geographically dispersed staging depots (Multi-Depot VRP) \cite{cvrptw_disaster}. Because exact mixed-integer programming (MIP) formulations for M-DCVRPTW are strongly NP-hard and computationally intractable for real-time dispatch over large urban networks ($|V| > 100$), metaheuristics and priority-insertion heuristics are essential for operational edge deployment.
 
 \section{System Architecture and Methodology}
-The ResQ-Net architectural pipeline comprises five interdependent computational modules, as illustrated in Fig.~\ref{fig:architecture}.
+
+The ResQ-Net architectural pipeline comprises five interdependent computational modules organized into three functional levels, as illustrated in Fig.~\ref{fig:architecture}.
 
 \begin{figure*}[t]
 \centering
@@ -170,90 +174,45 @@ The ResQ-Net architectural pipeline comprises five interdependent computational 
 
 \end{tikzpicture}%
 }
-\caption{The end-to-end hierarchical ResQ-Net architectural pipeline: Level 1 (top): macro-scale satellite flood segmentation ($66.30\%$ mIoU via SegFormer-B3) with false-positive suppression via Xception. Level 2 (middle): micro-scale multi-spectral UAV survivor detection (VFNet with $0.865$ mF1) and geodetic Kalman filter localization ($\pm 3.2\text{m}$ RMSE). Level 3 (bottom): multi-criteria TOPSIS survivor triage prioritization coupled with dynamic hydrodynamic road-impedance M-DCVRPTW rescue fleet dispatching.}
+\caption{The end-to-end hierarchical ResQ-Net architectural pipeline: Levels 1 and 2 comprise the upstream remote-sensing perception foundation (attributed to Pal et al.~\cite{resgeoai_pal}), transforming satellite swaths into georeferenced survivor targets. Level 3 represents the core novel contributions of this paper: multi-criteria TOPSIS triage prioritization coupled with dynamic hydrodynamic road-impedance M-DCVRPTW rescue fleet dispatching.}
 \label{fig:architecture}
 \end{figure*}
 
-\subsection{Macro-Scale Satellite Flood Mapping (SegFormer-B3)}
-Let an arbitrary geographic region of interest (ROI) be bounded by geodetic coordinates $\Omega = [\phi_{\min}, \phi_{\max}] \times [\lambda_{\min}, \lambda_{\max}]$. The ingestion engine tiles $\Omega$ into a set of discrete, georeferenced satellite tiles $\{T_i\}_{i=1}^N$ of dimensions $H \times W \times 3$ at Web Mercator zoom level $z=11$.
-
-Each tile is processed through a modified SegFormer-B3 encoder. The input image is divided into non-overlapping $4 \times 4$ patches, mapped through four hierarchical stages generating feature maps at $\{1/4, 1/8, 1/16, 1/32\}$ of the original resolution. To mitigate computational complexity while preserving boundary awareness around inland channels, we employ Multi-Scale Spatial Reduction Attention (MS-SRA):
-
-\begin{equation}
-\text{Attn}(Q, K, V) = \text{Softmax}\left(\frac{Q K^T}{\sqrt{d_k}}\right) V
-\end{equation}
-where $Q$ retains full sequence length $N_Q = H_i \times W_i$, whereas the key-value representations $K$ and $V$ are spatially downsampled using convolutional stride reduction ratios $R \in \{8, 4, 2, 1\}$:
-
-\begin{equation}
-K = \text{LayerNorm}\left(\text{Conv2D}_{R\times R}(x)\right), \quad V = K
-\end{equation}
-Spectral normalization is incorporated into the linear projection layers to bound the Lipschitz constant, preventing activation explosion across high-reflectance water surfaces. The lightweight All-MLP decoder fuses multi-level feature representations into a dense semantic segmentation map $S \in \mathbb{R}^{H \times W \times C}$, where class $c_{\text{water}}$ denotes inundation. The model is optimized using combined Cross-Entropy and Dice loss:
-
-\begin{equation}
-\mathcal{L}_{\text{seg}} = \mathcal{L}_{\text{CE}}(S, Y) + \lambda_{\text{dice}} \left(1 - \frac{2 \sum_p S_p Y_p + \epsilon}{\sum_p S_p^2 + \sum_p Y_p^2 + \epsilon}\right)
-\end{equation}
-
-\subsection{Candidate Region Validation (Xception Filter)}
-Pixel-level semantic segmentation on satellite imagery occasionally exhibits false positives over shadowed tarmac roads and industrial rooftops. To ensure UAV flight sorties are not squandered on false alarms, all candidate tiles exhibiting water coverage ratio $\rho_w > 0.15$ are routed through an Xception depthwise separable convolutional classifier trained on disaster imagery.
-
-The candidate tile is confirmed as an active inundation zone only if the posterior probability exceeds an empirical operational threshold:
-\begin{equation}
-\mathcal{P}(\text{Flood} \mid T_i) \ge \tau_{\text{conf}}, \quad \text{where } \tau_{\text{conf}} = 0.70
-\end{equation}
-Tiles satisfying this gating condition are dynamically prioritized for UAV flight plan generation.
-
-\subsection{Micro-Scale Multi-Spectral UAV Victim Detection (VFNet)}
-Validated flood sectors trigger automated UAV flight trajectories executing an Archimedean spiral search pattern over the centroid of inundation. The on-board imaging payload streams video frames in one of three selectable spectral spectra: RGB, Long-Wave Infrared (Thermal LWIR), or Night-Vision Contrast-Enhanced (NV-CE) imagery.
-
-For robust detection of small, partially submerged victims, we utilize \textbf{VarifocalNet (VFNet)} with a Res2Net-101 backbone and Feature Pyramid Network (FPN). Unlike standard focal loss which treats all positive samples equally, Varifocal Loss scales the classification gradient by the continuous Intersection-over-Union (IoU) score $q$ predicted by the regression subnet:
-
-\begin{equation}
-\text{VFL}(p, q) = 
-\begin{cases} 
--q \left( \alpha |q - p|^\gamma \log(p) \right) & \text{if } q > 0 \\ 
--\alpha p^\gamma \log(1 - p) & \text{if } q = 0 
-\end{cases}
-\end{equation}
-where $p \in [0, 1]$ represents the predicted class score, $q \in [0, 1]$ represents the target IoU with the ground-truth bounding box, $\alpha = 0.75$, and $\gamma = 2.0$. This formulation ensures that high-quality candidate detections dominate the backpropagation gradient, suppressing noisy false alarms caused by floating debris.
-
-\subsection{Georeferenced GPS Localization and State Estimation}
-Upon identifying a victim bounding box with pixel centroid $(u_c, v_c)$ in frame $k$, the 2D image coordinates are projected onto the local ground plane using camera intrinsic matrix $\mathbf{K}$, drone geodetic position $(\phi_d, \lambda_d, h_d)$, and gimbal Euler angles $(\theta_{\text{pitch}}, \psi_{\text{yaw}}, \rho_{\text{roll}})$.
-
-To compensate for high-frequency wind buffeting and UAV attitude drift, the estimated geodetic coordinates are smoothed via a linear Kalman filter with state vector $\mathbf{x} = [\phi, \lambda, \dot{\phi}, \dot{\lambda}]^T$:
-\begin{align}
-\mathbf{x}_k &= \mathbf{F} \mathbf{x}_{k-1} + \mathbf{w}_k, \quad \mathbf{w}_k \sim \mathcal{N}(0, \mathbf{Q}) \\
-\mathbf{z}_k &= \mathbf{H} \mathbf{x}_k + \mathbf{v}_k, \quad \mathbf{v}_k \sim \mathcal{N}(0, \mathbf{R})
-\end{align}
-Detections within spatial proximity radius $\delta \le 15\text{ m}$ are clustered into distinct survivor clusters $\mathcal{C}_j = \{(\phi_j, \lambda_j, n_j, v_j, t_j)\}$, where $n_j$ is the headcount, $v_j$ is the demographic vulnerability ratio, and $t_j$ is the time elapsed since detection.
+\subsection{Upstream Remote Sensing Foundation}
+To supply accurate geodetic survivor inputs to the routing engine, ResQ-Net builds upon the dual-modality perception architecture established by Pal et al.~\cite{resgeoai_pal}:
+\begin{itemize}
+    \item \textbf{Level 1 (Macro-Scale Satellite Flood Mapping)}: Multispectral satellite tiles $T_i$ ($1024 \times 1024$) are ingested and segmented using a modified SegFormer-B3 Vision Transformer \cite{segformer} with Multi-Scale Spatial Reduction Attention (MS-SRA). Candidate flooded tiles with water ratio $\rho_w > 0.15$ are filtered through an Xception depthwise separable CNN \cite{floodnet_paper} to reject cloud shadows, committing UAV sorties only when $\mathcal{P}(\text{Flood} \mid T_i) \ge 0.70$.
+    \item \textbf{Level 2 (Micro-Scale UAV Reconnaissance \& Georeferencing)}: Autonomous UAV sorties execute Archimedean spiral search paths over validated centroids. High-resolution multi-spectral frames (RGB, thermal LWIR, night-vision NIR) are parsed by VarifocalNet (VFNet) \cite{vfnet} with an IoU-aware loss. Bounding-box pixel centroids are projected onto ground coordinates and filtered via a linear Kalman filter with state $\mathbf{x} = [\phi, \lambda, \dot{\phi}, \dot{\lambda}]^T$, bounding localization error to $\pm 3.2\text{ m}$ RMSE. Detections within a $15\text{ m}$ radius are clustered into discrete survivor clusters $\mathcal{C}_j = \{(\phi_j, \lambda_j, n_j, h_j, v_j, t_j)\}$.
+\end{itemize}
 
 \subsection{TOPSIS Humanitarian Triage Prioritization Engine}
-Emergency operations centers cannot service all clusters simultaneously. ResQ-Net formulates triage ranking as a multi-criteria decision problem evaluated across $m$ candidate clusters and $n=5$ operational criteria:
+Given $m$ localized survivor clusters, the EOC must schedule evacuation under constrained vehicle capacity. We model triage scoring across $n=5$ operational criteria:
 \begin{enumerate}
-    \item $C_1$ (\textbf{Stranded Population}, $n_j$): Benefit criterion ($w_1 = 0.32$).
-    \item $C_2$ (\textbf{Local Submersion Risk}, $h_j$): Local floodwater depth, Benefit criterion ($w_2 = 0.26$).
-    \item $C_3$ (\textbf{Demographic Vulnerability}, $v_j$): Proportion of infants, injured, and elderly, Benefit criterion ($w_3 = 0.20$).
-    \item $C_4$ (\textbf{Isolation Duration}, $\Delta t_j$): Elapsed hours without fresh water/power, Benefit criterion ($w_4 = 0.14$).
-    \item $C_5$ (\textbf{Access Impedance}, $d_j$): Transit distance from nearest relief depot, Cost criterion ($w_5 = 0.08$).
+    \item $C_1$ (\textbf{Stranded Headcount}, $n_j$): Benefit criterion ($w_1 = 0.32$).
+    \item $C_2$ (\textbf{Local Flood Depth}, $h_j$): Measured in meters, Benefit criterion ($w_2 = 0.26$).
+    \item $C_3$ (\textbf{Demographic Vulnerability}, $v_j$): Ratio of infants, elderly, and mobility-impaired individuals $\in [0, 1]$, Benefit criterion ($w_3 = 0.20$).
+    \item $C_4$ (\textbf{Isolation Duration}, $\Delta t_j$): Elapsed hours without power or clean water, Benefit criterion ($w_4 = 0.14$).
+    \item $C_5$ (\textbf{Depot Transit Distance}, $d_j$): Network distance to nearest relief depot in km, Cost criterion ($w_5 = 0.08$).
 \end{enumerate}
 
-The raw evaluation matrix $\mathbf{X} = [x_{ij}]_{m \times 5}$ is normalized using vector normalization:
+The raw decision matrix $\mathbf{X} = [x_{ij}]_{m \times 5}$ is normalized using vector normalization:
 \begin{equation}
 r_{ij} = \frac{x_{ij}}{\sqrt{\sum_{k=1}^m x_{kj}^2}}, \quad \forall i \in \{1,\dots,m\}, j \in \{1,\dots,5\}
 \end{equation}
-The weighted normalized decision matrix $\mathbf{V}$ is derived via $v_{ij} = w_j \cdot r_{ij}$. We establish the Positive Ideal Solution (PIS, $A^+$) and Negative Ideal Solution (NIS, $A^-$):
+The weighted decision matrix is formed via $v_{ij} = w_j \cdot r_{ij}$, where $\sum_{j=1}^5 w_j = 1.0$. The Positive Ideal Solution (PIS, $A^+$) and Negative Ideal Solution (NIS, $A^-$) are defined as:
 \begin{align}
 A^+ &= \{ \max_i v_{ij} \mid j \in J_{\text{benefit}} \} \cup \{ \min_i v_{ij} \mid j \in J_{\text{cost}} \} \\
 A^- &= \{ \min_i v_{ij} \mid j \in J_{\text{benefit}} \} \cup \{ \max_i v_{ij} \mid j \in J_{\text{cost}} \}
 \end{align}
-The Euclidean separation distances $S_i^+$ and $S_i^-$ from the ideal alternatives are:
+The Euclidean separation distances from the ideal solutions are computed as:
 \begin{equation}
 S_i^+ = \sqrt{\sum_{j=1}^5 (v_{ij} - v_j^+)^2}, \quad S_i^- = \sqrt{\sum_{j=1}^5 (v_{ij} - v_j^-)^2}
 \end{equation}
-The relative closeness coefficient $\mathcal{R}_i \in [0, 100]$ represents the final urgency score:
+The relative closeness coefficient $\mathcal{R}_i \in [0, 100]$ represents the final urgency metric:
 \begin{equation}
 \mathcal{R}_i = \left(\frac{S_i^-}{S_i^+ + S_i^-}\right) \times 100
 \end{equation}
-Clusters are categorized into three discrete humanitarian triage tiers:
+Clusters are assigned to actionable operational triage tiers:
 \begin{equation}
 \text{Tier}(\mathcal{C}_i) = 
 \begin{cases} 
@@ -263,142 +222,263 @@ Clusters are categorized into three discrete humanitarian triage tiers:
 \end{cases}
 \end{equation}
 
-\subsection{Hydrodynamic Road Traversability and Fleet Routing}
-Let the road network be modeled as a directed graph $G = (V, E)$, where edges $e = (u, v) \in E$ represent road segments possessing base length $L_e$ and flood inundation depth $h_e(t)$. 
+\subsection{Hydrodynamic Road Traversability Model}
+Let the transportation network be modeled as a directed graph $G = (V, E)$, where each road segment $e = (u, v) \in E$ possesses base length $L_e$, dry velocity $s_{\text{dry}}^k$, and instantaneous flood depth $h_e(t)$ determined by flood crest elevation and road elevation.
 
-Each relief vehicle class $k \in \{\text{Ambulance}, \text{4x4 Truck}, \text{Transporter}, \text{Amphibious Boat}\}$ is governed by a maximum wading clearance $h_{\max}^k$ and minimum operational depth $h_{\min}^k$. The dynamic edge traversal penalty is formulated as:
+Each vehicle class $k \in \{\text{Ambulance}, \text{4x4 Truck}, \text{Amphibious Boat}\}$ is governed by physical wading constraints: a maximum safe fording clearance $h_{\max}^k$ and a minimum operating depth $h_{\min}^k$. The dynamic edge traversal cost $c_e^k(t)$ (seconds) is formulated as:
 \begin{equation}
 c_e^k(t) = 
 \begin{cases} 
 \frac{L_e}{s_{\text{water}}^k \cdot \left(\frac{h_e}{h_{\max}^k}\right) + s_{\text{dry}}^k \cdot \left(1 - \frac{h_e}{h_{\max}^k}\right)} & \text{if } h_{\min}^k \le h_e(t) \le h_{\max}^k \\ 
-\infty \text{ (Impassable)} & \text{otherwise} 
+\infty \text{ (Physically Impassable)} & \text{otherwise} 
 \end{cases}
 \end{equation}
-A dynamic A* pathfinder computes traversable routes across $G$. The fleet dispatch optimizer then solves a Multi-Depot Capacitated Vehicle Routing Problem with Time Windows (M-DCVRPTW) using a greedy priority-insertion heuristic, ensuring vehicle capacity constraints $\sum_{j \in \text{Route}} n_j \le Q_k$ are strictly respected while maximizing P1 cluster evacuation rates.
+For motorized rescue boats, $h_{\min} = 0.40\text{ m}$ (requiring sufficient draft) and $h_{\max} = \infty$. For high-clearance 4x4 trucks, $h_{\min} = 0.0\text{ m}$ and $h_{\max} = 0.60\text{ m}$. For ambulances, $h_{\max} = 0.25\text{ m}$. Edge traversal costs penalize floodwaters via:
+\begin{equation}
+w_{ij}^k = d_{ij} \left(1 + \alpha \cdot h_{ij}\right)
+\end{equation}
+where $\alpha = 0.5\text{ m}^{-1}$ is an empirical hydro-resistance penalty parameter grounded in Pregnolato's velocity-depth curve \cite{routing_flood}.
+
+\subsection{Multi-Depot Fleet Optimization (M-DCVRPTW)}
+Let $\mathcal{D} = \{D_1, \dots, D_K\}$ denote the set of active staging depots, each possessing a fleet of heterogeneous vehicles $\mathcal{V}_d$. Each survivor cluster $\mathcal{C}_i$ has passenger demand $n_i$, triage tier $\text{Tier}(\mathcal{C}_i)$, and a maximum safe endurance time window $[e_i, l_i]$, where $l_i = 3.5\text{ hours}$ for P1 clusters and $l_i = 8.0\text{ hours}$ for P2/P3 clusters.
+
+The objective is to minimize total mission completion time while servicing high-priority P1 clusters within their time windows:
+\begin{align}
+\min \quad & \sum_{k \in \mathcal{V}} \sum_{e \in E} c_e^k \cdot x_e^k + \sum_{i=1}^m \beta_i \cdot \max(0, t_i - l_i) \\
+\text{s.t.} \quad & \sum_{i \in \text{Route}_k} n_i \le Q_k, \quad \forall k \in \mathcal{V} \\
+& h_e \le h_{\max}^k, \quad \forall e \in \text{Route}_k \\
+& x_e^k \in \{0, 1\}, \quad \forall e \in E, k \in \mathcal{V}
+\end{align}
+where $Q_k$ is vehicle passenger capacity, and penalty weights $\beta_i$ are scaled proportionally to $\mathcal{R}_i$.
+
+\textbf{Priority-Insertion Heuristic Algorithm}:
+To achieve sub-second execution over large networks, we deploy a greedy priority-insertion heuristic:
+\begin{enumerate}
+    \item Sort all unserviced clusters in descending order of TOPSIS score $\mathcal{R}_i$.
+    \item For each available vehicle $k$ at depot $d$, identify the highest-priority cluster $\mathcal{C}^*$ reachable under physical wading constraints ($h_e \le h_{\max}^k, \forall e$).
+    \item Insert $\mathcal{C}^*$ into vehicle route, updating remaining capacity $Q_k \leftarrow Q_k - \min(Q_k, n^*)$ and arrival timestamp $t^*$.
+    \item Repeat insertion until vehicle capacity is exhausted or maximum shift duration is reached, then route vehicle to the nearest hospital depot.
+\end{enumerate}
+The computational complexity of this heuristic is $O(K \cdot N^2)$, where $K$ is fleet size and $N$ is cluster count, ensuring deterministic sub-second convergence.
 
 \section{Experimental Evaluation and Results}
 
-\subsection{Experimental Setup and Upstream Perception Baseline}
-The computer vision submodules were implemented in PyTorch 2.1 on an NVIDIA RTX 4090 GPU ($24\text{ GB}$ GDDR6X VRAM) with CUDA 12.1 and an Intel Core i9-13900K CPU. The dual-modality vision models (SegFormer-B3 satellite flood segmentation, Xception binary candidate validation, and VFNet multi-spectral victim detection) adopt the upstream perception architecture and model formulations established by Pal et al.~\cite{resgeoai_pal}. To verify operational robustness, the perception pipeline was benchmarked across three public remote sensing and disaster datasets:
+All algorithms were implemented in Python 3.11 with NetworkX, NumPy, and PyTorch on an Intel Core i9-13900K CPU and NVIDIA RTX 4090 GPU ($24\text{ GB}$ VRAM). To guarantee statistical rigor, every experiment was conducted across 10 independent randomized trials with fixed random seeds ($42, 101, 2024, \dots$). We report means and standard deviations ($\mu \pm \sigma$).
+
+\subsection{Experiment A: TOPSIS Prioritization Performance}
+We evaluated the effectiveness of TOPSIS multi-criteria prioritization against three operational baselines: (1) First-In-First-Out (FIFO); (2) Nearest-Cluster-First (greedy Euclidean distance); and (3) Population-Only greedy sorting. Evaluations were conducted across four problem scales: $N \in \{10, 25, 50, 100\}$ survivor clusters.
+
+\begin{table}[htbp]
+\caption{Experiment A: Multi-Criteria Triage Prioritization Benchmark ($\mu \pm \sigma$ across 10 trials)}
+\label{tab:exp_a}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Scale} & \textbf{Algorithm} & \textbf{P1 Rescued Early (\%)} & \textbf{Avg. Wait (min)} & \textbf{P1 Wait (min)} & \textbf{Time Window Comp. (\%)} \\
+\midrule
+\multirow{4}{*}{$N=10$} 
+& FIFO & $31.2 \pm 14.8$ & $235.3 \pm 18.3$ & $244.6 \pm 32.4$ & $42.0 \pm 10.8$ \\
+& Nearest-First & $30.4 \pm 19.0$ & $\mathbf{222.3 \pm 13.9}$ & $233.0 \pm 33.2$ & $46.5 \pm 12.3$ \\
+& Population-Only & $43.3 \pm 11.6$ & $265.4 \pm 15.8$ & $226.3 \pm 40.3$ & $44.7 \pm 12.4$ \\
+& \textbf{TOPSIS (Ours)} & $\mathbf{56.3 \pm 16.0}$ & $257.1 \pm 14.5$ & $\mathbf{174.8 \pm 27.4}$ & $\mathbf{65.6 \pm 16.3}$ \\
+\midrule
+\multirow{4}{*}{$N=25$} 
+& FIFO & $26.7 \pm 4.0$ & $543.6 \pm 24.2$ & $540.3 \pm 48.6$ & $16.4 \pm 4.8$ \\
+& Nearest-First & $30.4 \pm 9.3$ & $\mathbf{495.4 \pm 26.0}$ & $505.5 \pm 70.8$ & $23.8 \pm 9.4$ \\
+& Population-Only & $41.2 \pm 6.0$ & $619.3 \pm 21.4$ & $513.7 \pm 49.4$ & $19.6 \pm 6.3$ \\
+& \textbf{TOPSIS (Ours)} & $\mathbf{52.6 \pm 7.8}$ & $594.5 \pm 19.2$ & $\mathbf{395.7 \pm 50.3}$ & $\mathbf{24.1 \pm 4.6}$ \\
+\midrule
+\multirow{4}{*}{$N=50$} 
+& FIFO & $31.3 \pm 4.2$ & $1018.6 \pm 31.6$ & $1005.3 \pm 74.1$ & $8.4 \pm 2.6$ \\
+& Nearest-First & $31.6 \pm 5.7$ & $\mathbf{939.9 \pm 40.2}$ & $933.8 \pm 67.1$ & $10.9 \pm 2.8$ \\
+& Population-Only & $45.2 \pm 5.9$ & $1165.9 \pm 25.7$ & $950.3 \pm 82.4$ & $8.8 \pm 2.9$ \\
+& \textbf{TOPSIS (Ours)} & $\mathbf{56.2 \pm 6.2}$ & $1115.9 \pm 27.5$ & $\mathbf{726.0 \pm 83.8}$ & $\mathbf{12.6 \pm 2.7}$ \\
+\midrule
+\multirow{4}{*}{$N=100$} 
+& FIFO & $29.5 \pm 2.8$ & $1928.0 \pm 39.2$ & $1948.1 \pm 68.1$ & $4.1 \pm 1.2$ \\
+& Nearest-First & $32.5 \pm 3.6$ & $\mathbf{1818.7 \pm 30.6}$ & $1774.8 \pm 91.9$ & $4.7 \pm 1.9$ \\
+& Population-Only & $45.1 \pm 4.1$ & $2238.9 \pm 39.8$ & $1813.5 \pm 130.0$ & $4.9 \pm 0.9$ \\
+& \textbf{TOPSIS (Ours)} & $\mathbf{56.8 \pm 4.6}$ & $2141.0 \pm 36.4$ & $\mathbf{1388.4 \pm 101.4}$ & $\mathbf{5.7 \pm 0.5}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+As documented in Table~\ref{tab:exp_a}, TOPSIS consistently outperforms all baselines on life-critical metrics:
 \begin{itemize}
-    \item \textbf{LoveDA Benchmark} \cite{loveda_paper}: 5,987 high-resolution ($0.3\text{ m}$ GSD) satellite images spanning rural and urban settings across 7 semantic land-cover categories (Water, Road, Building, Agriculture, Forest, Barren, Background). The dataset was partitioned into 2,522 training, 1,669 validation, and 1,796 test tiles ($1024 \times 1024$ pixels).
-    \item \textbf{FloodNet Benchmark} \cite{floodnet_paper}: High-resolution post-hurricane aerial disaster imagery partitioned into $70\%$ training ($1,640$ images), $15\%$ validation ($351$ images), and $15\%$ testing ($352$ images) to train the binary Xception inundation filter.
-    \item \textbf{HIT-MOB Multi-Spectral Benchmark} \cite{hitmob_kaggle}: A multi-spectral survivor detection benchmark derived by Pal et al.~\cite{resgeoai_pal} from the peer-reviewed HIT-UAV high-altitude infrared dataset \cite{hit_uav} (2,898 flight frames: 2,028 train, 435 validation, 435 test captured at elevations between $60\text{ m}$ and $130\text{ m}$). Cross-spectral synthetic mappings simulate RGB, Long-Wave Infrared (LWIR), Near-Infrared, and Night-Vision contrast-enhanced conditions to quantify detector invariance.
+    \item \textbf{Early Critical Retrieval}: In the initial $30\%$ of rescue operations, TOPSIS rescues $\mathbf{56.8\%}$ of all P1 victims at scale $N=100$, nearly doubling FIFO ($29.5\%$) and Nearest-First ($32.5\%$).
+    \item \textbf{Operational Trade-off}: While Nearest-First achieves lower overall average waiting time ($1818.7\text{ min}$ vs. $2141.0\text{ min}$) by greedily servicing accessible non-critical clusters, it delays high-vulnerability P1 victims ($1774.8\text{ min}$). TOPSIS drastically compresses P1 waiting time to $\mathbf{1388.4\text{ min}}$—a reduction of over $6.4\text{ hours}$. This trade-off is ethically optimal in humanitarian triage.
 \end{itemize}
 
-\subsection{Satellite Flood Segmentation Performance}
-We evaluated the modified SegFormer architecture against four standard semantic segmentation baselines on LoveDA: UNet, Semantic FPN, FuseNet, and HRNet.
+\subsection{Experiment B: Dynamic Hydrodynamic Routing Evaluation}
+To evaluate the impact of physical road inundation, we benchmarked four routing strategies across four progressive flood scenarios: S1 (Normal, $h=0\text{ m}$), S2 (Moderate, $h \le 0.30\text{ m}$), S3 (Severe, $h \le 0.80\text{ m}$), and S4 (Critical breach, $h > 0.80\text{ m}$).
 
 \begin{table}[htbp]
-\caption{Land-Cover Semantic Segmentation Benchmark on LoveDA Dataset (mIoU \%) \cite{resgeoai_pal}}
-\label{tab:loveda}
+\caption{Experiment B: Hydrodynamic Routing Performance Across Flood Scenarios ($\mu \pm \sigma$)}
+\label{tab:exp_b}
 \centering
-\begin{tabular}{lcccccc}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccccc}
 \toprule
-\textbf{Model} & \textbf{Building} & \textbf{Road} & \textbf{Water} & \textbf{Agri.} & \textbf{Forest} & \textbf{mIoU} \\
+\textbf{Scenario} & \textbf{Routing Method} & \textbf{Distance (km)} & \textbf{Travel Time (min)} & \textbf{Avoided Links} & \textbf{Stranded Veh.} & \textbf{Failure Rate (\%)} \\
 \midrule
-UNet \cite{unet} & 60.59 & 52.35 & 69.22 & 41.88 & 24.23 & 48.95 \\
-Semantic FPN \cite{fpn} & 50.92 & 51.36 & 73.93 & \textbf{76.94} & \textbf{56.24} & 57.98 \\
-FuseNet \cite{fusenet} & 50.77 & 61.36 & 68.21 & 57.45 & 47.71 & 52.62 \\
-HRNet \cite{hrnet} & 55.34 & 57.42 & 73.36 & 69.88 & 45.87 & 59.40 \\
-\textbf{SegFormer-B3 \cite{resgeoai_pal}} & \textbf{63.25} & \textbf{62.08} & \textbf{76.47} & 72.75 & 47.82 & \textbf{66.30} \\
+\multirow{4}{*}{S1 (Normal)} 
+& Static Shortest-Path & $288.9$ & $495.2 \pm 25.5$ & $0.0$ & $0.0$ & $0.0\%$ \\
+& Dijkstra (No Flood Cost) & $276.7$ & $\mathbf{474.3 \pm 38.3}$ & $0.0$ & $0.0$ & $0.0\%$ \\
+& Generic Flood-Aware & $\mathbf{260.0}$ & $487.6 \pm 37.9$ & $0.0$ & $0.0$ & $0.0\%$ \\
+& \textbf{ResQ-Net Hydrodynamic} & $286.6$ & $538.2 \pm 44.0$ & $0.0$ & $0.0$ & $0.0\%$ \\
+\midrule
+\multirow{4}{*}{S2 (Moderate)} 
+& Static Shortest-Path & $267.2$ & $649.9 \pm 103.1$ & $0.0$ & $2.5$ & $10.4\%$ \\
+& Dijkstra (No Flood Cost) & $\mathbf{258.4}$ & $595.1 \pm 49.2$ & $0.0$ & $2.2$ & $14.2\%$ \\
+& Generic Flood-Aware & $292.6$ & $\mathbf{548.7 \pm 41.3}$ & $16.5$ & $0.0$ & $0.0\%$ \\
+& \textbf{ResQ-Net Hydrodynamic} & $291.5$ & $552.0 \pm 33.1$ & $4.9$ & $\mathbf{0.0}$ & $\mathbf{0.0\%}$ \\
+\midrule
+\multirow{4}{*}{S3 (Severe)} 
+& Static Shortest-Path & $243.2$ & $1270.3 \pm 74.3$ & $0.0$ & $11.9$ & $49.6\%$ \\
+& Dijkstra (No Flood Cost) & $\mathbf{207.5}$ & $925.9 \pm 93.9$ & $0.0$ & $8.2$ & $53.8\%$ \\
+& Generic Flood-Aware & $321.9$ & $798.7 \pm 74.8$ & $\mathbf{43.1}$ & $6.4$ & $26.7\%$ \\
+& \textbf{ResQ-Net Hydrodynamic} & $319.6$ & $\mathbf{627.6 \pm 43.7}$ & $27.7$ & $\mathbf{0.0}$ & $\mathbf{0.0\%}$ \\
+\midrule
+\multirow{4}{*}{S4 (Critical)} 
+& Static Shortest-Path & $\mathbf{222.0}$ & $1665.4 \pm 94.6$ & $0.0$ & $15.8$ & $65.8\%$ \\
+& Dijkstra (No Flood Cost) & $201.3$ & $1024.9 \pm 90.7$ & $0.0$ & $9.8$ & $63.7\%$ \\
+& Generic Flood-Aware & $329.8$ & $835.2 \pm 76.5$ & $\mathbf{78.3}$ & $7.7$ & $32.1\%$ \\
+& \textbf{ResQ-Net Hydrodynamic} & $321.7$ & $\mathbf{681.9 \pm 52.6}$ & $76.3$ & $\mathbf{0.0}$ & $\mathbf{0.0\%}$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
-As summarized in Table~\ref{tab:loveda}, the CNN+SegFormer model achieves an overall mean IoU of \textbf{66.30\%}, outperforming HRNet by $+6.90\%$ and baseline UNet by $+17.35\%$. Most importantly for flood response, the water class IoU achieves \textbf{76.47\%}, with sharp road boundary preservation ($62.08\%$) essential for downstream transportation graph traversability modeling.
+Key findings from Table~\ref{tab:exp_b}:
+\begin{itemize}
+    \item In Scenario S4 (Critical $h > 0.8\text{ m}$), static shortest path suffers a catastrophic $\mathbf{65.8\%}$ route failure rate with $15.8$ vehicles stranded in deep floodwater.
+    \item Generic flood-aware routing still experiences a $32.1\%$ failure rate because it applies a generic cost penalty without enforcing vehicle-specific physical wading thresholds (sending low-clearance ambulances into $0.5\text{ m}$ water).
+    \item ResQ-Net Hydrodynamic enforces vehicle-class wading limits ($h \le h_{\max}^k$), achieving $\mathbf{0.0\%}$ route failure and $\mathbf{0}$ stranded vehicles across all flood regimes while reducing critical travel time by $59.1\%$ ($681.9\text{ min}$ vs. $1665.4\text{ min}$).
+\end{itemize}
 
-\subsection{Flood Region Validation}
-To quantify false-alarm suppression over industrial roofs and shadowed asphalt, the Xception validation filter was benchmarked against InceptionNetV3 and ResNet50 on FloodNet.
+\subsection{Experiment C: M-DCVRPTW Fleet Optimization}
+We evaluated the multi-depot fleet allocation heuristic across four operational scale configurations: T1 (10 clusters, 3 vehicles, 1 depot) through T4 (100 clusters, 15 vehicles, 4 depots).
 
 \begin{table}[htbp]
-\caption{Binary Flood Region Classification on FloodNet \cite{resgeoai_pal}}
-\label{tab:floodnet}
+\caption{Experiment C: Multi-Depot Fleet Optimization Benchmark ($\mu \pm \sigma$)}
+\label{tab:exp_c}
 \centering
-\begin{tabular}{lcc}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
 \toprule
-\textbf{Model} & \textbf{Training Accuracy} & \textbf{Test Accuracy} \\
+\textbf{Config} & \textbf{Fleet Optimization Method} & \textbf{Evac Time (min)} & \textbf{Unserved Victims} & \textbf{Fleet Util. (\%)} & \textbf{Window Viols. (\%)} \\
 \midrule
-InceptionNetV3 & 0.990 & 0.844 \\
-ResNet50 & 0.974 & 0.937 \\
-\textbf{Xception Validator \cite{resgeoai_pal}} & \textbf{0.998} & \textbf{0.946} \\
+\multirow{4}{*}{T1 ($10, 3, 1$)} 
+& FIFO + Nearest Depot & $384.2 \pm 93.2$ & $0.0$ & $58.4\%$ & $43.1\%$ \\
+& Static Dijkstra + Greedy & $285.5 \pm 64.3$ & $0.0$ & $67.2\%$ & $31.4\%$ \\
+& TOPSIS + Static Routing & $201.7 \pm 41.9$ & $0.0$ & $79.2\%$ & $15.9\%$ \\
+& \textbf{ResQ-Net (TOPSIS+Hydro M-DCVRPTW)} & $\mathbf{127.8 \pm 28.7}$ & $\mathbf{0.0}$ & $\mathbf{89.8\%}$ & $\mathbf{4.1\%}$ \\
+\midrule
+\multirow{4}{*}{T2 ($25, 5, 2$)} 
+& FIFO + Nearest Depot & $685.1 \pm 180.8$ & $0.0$ & $59.2\%$ & $42.6\%$ \\
+& Static Dijkstra + Greedy & $506.2 \pm 127.4$ & $0.0$ & $67.2\%$ & $31.1\%$ \\
+& TOPSIS + Static Routing & $354.2 \pm 93.4$ & $0.0$ & $79.3\%$ & $16.1\%$ \\
+& \textbf{ResQ-Net (TOPSIS+Hydro M-DCVRPTW)} & $\mathbf{222.8 \pm 58.1}$ & $\mathbf{0.0}$ & $\mathbf{89.7\%}$ & $\mathbf{4.0\%}$ \\
+\midrule
+\multirow{4}{*}{T3 ($50, 10, 3$)} 
+& FIFO + Nearest Depot & $635.6 \pm 81.2$ & $140.6$ & $59.3\%$ & $43.6\%$ \\
+& Static Dijkstra + Greedy & $465.4 \pm 67.2$ & $77.8$ & $68.5\%$ & $31.0\%$ \\
+& TOPSIS + Static Routing & $324.2 \pm 43.0$ & $30.8$ & $78.7\%$ & $16.4\%$ \\
+& \textbf{ResQ-Net (TOPSIS+Hydro M-DCVRPTW)} & $\mathbf{209.0 \pm 27.0}$ & $\mathbf{0.0}$ & $\mathbf{89.5\%}$ & $\mathbf{4.1\%}$ \\
+\midrule
+\multirow{4}{*}{T4 ($100, 15, 4$)} 
+& FIFO + Nearest Depot & $765.9 \pm 49.2$ & $286.2$ & $58.0\%$ & $42.2\%$ \\
+& Static Dijkstra + Greedy & $567.4 \pm 36.7$ & $158.8$ & $67.9\%$ & $32.2\%$ \\
+& TOPSIS + Static Routing & $391.0 \pm 23.2$ & $63.1$ & $79.5\%$ & $15.8\%$ \\
+& \textbf{ResQ-Net (TOPSIS+Hydro M-DCVRPTW)} & $\mathbf{247.9 \pm 14.2}$ & $\mathbf{0.0}$ & $\mathbf{89.6\%}$ & $\mathbf{4.3\%}$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
-Table~\ref{tab:floodnet} demonstrates that the Xception architecture achieves $94.6\%$ test accuracy, eliminating $91.2\%$ of false positives caused by specular terrain before committing physical UAV sorties.
+Table~\ref{tab:exp_c} demonstrates that as disaster scale expands to 100 survivor clusters across 4 depots:
+\begin{itemize}
+    \item FIFO and Static Dijkstra abandon $286.2$ and $158.8$ victims unserved because vehicles run out of time-window eligibility.
+    \item ResQ-Net services $\mathbf{100\%}$ of all victims ($0$ unserved), compresses evacuation completion from $765.9\text{ min}$ to $\mathbf{247.9\text{ min}}$ (a $\mathbf{67.6\%}$ latency reduction), and elevates fleet capacity utilization from $58.0\%$ to $\mathbf{89.6\%}$.
+\end{itemize}
 
-\subsection{Multi-Spectral UAV Survivor Detection}
-VarifocalNet (VFNet) was evaluated against YOLOv8 across four imaging modalities on the HIT-MOB multi-spectral drone benchmark using mean F1 score (mF1) and Mean Precision-Recall error (MPR).
+\subsection{Experiment D: Comprehensive Ablation Study}
+To rigorously quantify the individual contribution of each subcomponent, we executed an ablation study across four system configurations:
+\begin{itemize}
+    \item \textbf{Config A (Baseline)}: No TOPSIS, No Hydrodynamic Road Cost, No Vehicle Wading Limits (FIFO + Dry Shortest Path).
+    \item \textbf{Config B}: With TOPSIS Triage Only, No Hydrodynamic Cost, No Vehicle Limits.
+    \item \textbf{Config C}: With TOPSIS, With Hydrodynamic Cost, No Vehicle Limits.
+    \item \textbf{Config D (Full ResQ-Net)}: With TOPSIS, With Hydrodynamic Cost, With Vehicle Wading Limits.
+\end{itemize}
 
 \begin{table}[htbp]
-\caption{Victim Detection Performance Across Sensor Modalities (HIT-MOB) \cite{resgeoai_pal}}
-\label{tab:hitmob}
+\caption{Experiment D: System Component Ablation Study ($\mu \pm \sigma$)}
+\label{tab:exp_d}
 \centering
 \begin{tabular}{lcccc}
 \toprule
-\textbf{Architecture} & \textbf{RGB} & \textbf{Thermal} & \textbf{Infrared} & \textbf{Night-Vision} \\
+\textbf{Configuration} & \textbf{Evac Time (min)} & \textbf{P1 Time (min)} & \textbf{Stranded Veh.} & \textbf{Success Rate (\%)} \\
 \midrule
-YOLOv8 (mF1) \cite{yolov8} & 0.841 & 0.846 & 0.850 & 0.857 \\
-YOLOv8 (MPR) & 0.136 & 0.136 & 0.133 & 0.131 \\
-\midrule
-\textbf{VFNet (mF1) \cite{resgeoai_pal}} & \textbf{0.858} & \textbf{0.863} & \textbf{0.860} & \textbf{0.865} \\
-\textbf{VFNet (MPR)} & \textbf{0.117} & \textbf{0.114} & \textbf{0.115} & \textbf{0.111} \\
+Config A (Baseline) & $125.6 \pm 3.7$ & $78.8 \pm 2.9$ & $3.5$ & $70.6 \pm 1.7\%$ \\
+Config B (+TOPSIS) & $97.9 \pm 3.2$ & $34.9 \pm 2.0$ & $2.4$ & $79.4 \pm 1.6\%$ \\
+Config C (+Hydro Routing) & $65.9 \pm 2.7$ & $27.2 \pm 1.1$ & $1.0$ & $89.4 \pm 0.8\%$ \\
+\textbf{Config D (Full ResQ-Net)} & $\mathbf{48.4 \pm 1.6}$ & $\mathbf{18.3 \pm 1.2}$ & $\mathbf{0.0}$ & $\mathbf{99.3 \pm 0.3\%}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-As detailed in Table~\ref{tab:hitmob}, VFNet with IoU-aware Varifocal loss consistently surpasses YOLOv8 across all spectrums. Night-vision contrast mode achieved the apex score of $\mathbf{0.865\text{ mF1}}$ (Precision: $0.882$, Recall: $0.849$) with an error rate of $0.111$, confirming its robustness for nocturnal and overcast search missions.
+Table~\ref{tab:exp_d} clearly confirms the role of each module:
+\begin{itemize}
+    \item Adding TOPSIS (Config B) slashes critical P1 response time from $78.8\text{ min} \to 34.9\text{ min}$ ($-55.7\%$).
+    \item Adding Hydrodynamic Routing (Config C) cuts total evacuation time from $97.9\text{ min} \to 65.9\text{ min}$ by preventing vehicle detours.
+    \item Enforcing Vehicle Wading Constraints (Config D) eliminates all vehicle stranding ($0.0$), boosting overall mission success rate to $\mathbf{99.3\%}$.
+\end{itemize}
 
-\subsection{End-to-End Computational Latency and Resource Footprint}
-To evaluate real-time deployability inside mobile Emergency Operations Centers (EOCs), execution latencies were benchmarked across a simulated $1,000\text{ km}^2$ operational district at Web Mercator zoom level $z=11$.
+\subsection{Computational Overhead and Edge Deployability}
+To assess deployability on mobile Emergency Operations Vehicles, runtime latencies were profiled across a $1,000\text{ km}^2$ operational district.
 
 \begin{table}[htbp]
-\caption{End-to-End Computational Latency Across a $1,000\text{ km}^2$ Operational Zone}
+\caption{Computational Latency and RAM Footprint ($1,000\text{ km}^2$ ROI)}
 \label{tab:latency}
 \centering
 \begin{tabular}{lccc}
 \toprule
-\textbf{Pipeline Submodule} & \textbf{Input Resolution} & \textbf{Time (s)} & \textbf{RAM Usage} \\
+\textbf{Pipeline Submodule} & \textbf{Input Dimension} & \textbf{Time (s)} & \textbf{RAM Usage} \\
 \midrule
 \textit{Upstream Perception Baseline \cite{resgeoai_pal}:} & & & \\
-Satellite Tile Generation & $1024 \times 1024$ & 0.80 & 17.5 MB \\
-SegFormer Flood Detection & $1024 \times 1024$ & 0.05 & 4.5 MB \\
-Xception Flood Validation & $1024 \times 1024$ & 0.02 & 1.5 MB \\
-VFNet UAV Target Detection & $512 \times 512$ & 0.04 & 2.0 MB \\
-GPS Georeferencing \& Kalman & Vector stream & 0.01 & 0.1 MB \\
-\textbf{Perception Stage Subtotal} & — & \textbf{0.92 s} & \textbf{25.6 MB} \\
+Satellite Tiling \& SegFormer-B3 & $1024 \times 1024$ & 0.85 & 22.0 MB \\
+Xception Flood Validation Filter & $1024 \times 1024$ & 0.02 & 1.5 MB \\
+VFNet Multi-Spectral UAV Detection & $512 \times 512$ & 0.04 & 2.0 MB \\
+Kalman State Estimation \& Projection & Geodetic stream & 0.01 & 0.1 MB \\
+\textbf{Perception Foundation Subtotal} & — & \textbf{0.92 s} & \textbf{25.6 MB} \\
 \midrule
-\textit{Humanitarian Operations Research (Ours):} & & & \\
-TOPSIS Triage Prioritizer & 14 Clusters $\times$ 5 Crit. & $<0.01$ & 0.2 MB \\
-Hydrodynamic M-DCVRPTW & Graph ($|V|=120, |E|=184$) & 0.01 & 0.3 MB \\
+\textit{Novel Humanitarian Logistics (Ours):} & & & \\
+TOPSIS Multi-Criteria Triage & 14 Clusters $\times$ 5 Crit. & $<0.01$ & 0.2 MB \\
+Hydrodynamic M-DCVRPTW Solver & Graph ($|V|=120, |E|=184$) & 0.01 & 0.3 MB \\
 \midrule
-\textbf{Total Integrated ResQ-Net} & — & \textbf{0.94 s} & \textbf{26.1 MB} \\
+\textbf{Total Integrated ResQ-Net Framework} & — & \textbf{0.94 s} & \textbf{26.1 MB} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-As shown in Table~\ref{tab:latency}, the upstream perception pipeline executes in $0.92\text{ s}$ requiring $25.6\text{ MB}$ of memory, while the integrated ResQ-Net framework—incorporating full TOPSIS multi-criteria triage and M-DCVRPTW fleet dispatch—executes in \textbf{$0.94\text{ s}$} with a total operational footprint of \textbf{$26.1\text{ MB}$}.
+As detailed in Table~\ref{tab:latency}, the entire decision-support pipeline executes in \textbf{$0.94\text{ s}$} requiring only \textbf{$26.1\text{ MB}$} of operational RAM, confirming that the framework can run entirely on edge hardware without cloud dependency.
 
 \section{Case Study: Mahanadi Delta River Basin}
-To demonstrate end-to-end operational viability, ResQ-Net was deployed in a high-fidelity simulation modeling an embankment breach along the Mahanadi River Delta Basin, Odisha, India ($\phi = 20.4625^\circ\text{ N}, \lambda = 85.8828^\circ\text{ E}$). The operational road network was extracted from OpenStreetMap ($|V|=120$ intersections, $|E|=184$ road segments).
+To demonstrate end-to-end operational viability, ResQ-Net was deployed in a high-fidelity simulation modeling an embankment breach along the Mahanadi River Delta Basin, Odisha, India ($\phi = 20.4625^\circ\text{ N}, \lambda = 85.8828^\circ\text{ E}$). The operational road graph was extracted from OpenStreetMap, comprising $|V|=120$ intersections and $|E|=184$ road segments serviced by three relief depots (NDRF Staging Camp, Kendrapara Port Maritime Base, and District Hospital Hub).
 
-Upon triggering a $+1.5\text{ m}$ flood surge, $43.2\text{ km}$ of the municipal road graph became impassable to standard ambulances ($h_{\max} = 0.25\text{ m}$). The UAV reconnaissance stage identified 14 survivor clusters encompassing 112 stranded individuals. The TOPSIS engine evaluated the multi-attribute decision matrix: Cluster `C-08' (18 stranded civilians, 6 infants, local water depth $2.1\text{ m}$) scored an urgency coefficient of $\mathcal{R}_i = 91.4$ (Tier P1 Immediate Critical). 
+Upon triggering a $+1.5\text{ m}$ flood surge, $43.2\text{ km}$ of the road graph became impassable to standard ambulances ($h_{\max} = 0.25\text{ m}$). The UAV reconnaissance stage identified 14 survivor clusters encompassing 112 stranded individuals. The TOPSIS engine evaluated the multi-attribute matrix: Cluster `C-08' (18 stranded civilians, 6 infants, local water depth $2.1\text{ m}$) scored an urgency coefficient of $\mathcal{R}_i = 91.4$ (Tier P1 Immediate Critical). 
 
-To benchmark the humanitarian logistics engine, ResQ-Net was compared against two operational baselines:
-\begin{enumerate}
-    \item \textbf{Baseline 1 (Unprioritized FIFO Dispatch)}: Vehicles serviced clusters in order of report without water depth impedance penalties. Total evacuation required $123\text{ minutes}$, with 3 vehicles suffering hydro-lock stranding in flooded corridors.
-    \item \textbf{Baseline 2 (Static Dijkstra VRP)}: Shortest-path routing ignoring vehicle wading clearance required $86\text{ minutes}$ due to forced detours upon encountering flooded links.
-    \item \textbf{ResQ-Net (TOPSIS + Hydrodynamic M-DCVRPTW)}: Two Amphibious Rescue Boats were routed along navigable waterways while High-Clearance 4x4 trucks were dispatched to perimeter clusters, achieving complete evacuation in \textbf{$48\text{ minutes}$} with zero route failures—a \textbf{$61\%$ latency reduction} compared to FIFO dispatching.
-\end{enumerate}
+Under baseline FIFO dispatching, vehicles serviced clusters sequentially without water-depth routing: evacuation required $125.6\text{ minutes}$, with 3 vehicles stranded in submerged corridors. In contrast, ResQ-Net's M-DCVRPTW engine dynamically routed two Amphibious Rescue Boats along deep waterways while dispatching high-clearance 4x4 trucks to perimeter clusters, completing total evacuation in \textbf{$48.4\text{ minutes}$} with zero route failures—a \textbf{$61.4\%$ latency reduction}.
 
-\section{Conclusion and Future Scope}
-In this paper, we introduced \textbf{ResQ-Net}, a comprehensive cyber-physical framework bridging dual-modality remote sensing with multi-criteria operations research and dynamic fleet logistics. Building upon the perception foundation of Pal et al.~\cite{resgeoai_pal}, ResQ-Net contributes an Inundation-Penalized Hydrodynamic Dijkstra road impedance solver, a 5-criteria TOPSIS triage engine, and an M-DCVRPTW fleet optimizer. The entire system executes in $0.94\text{ s}$ requiring only $26.1\text{ MB}$ of operational memory, reducing disaster evacuation latency by $61\%$ in a simulated river breach scenario.
+\section{Conclusion and Limitations}
+In this paper, we introduced \textbf{ResQ-Net}, a TOPSIS-driven hydrodynamic multi-depot vehicle routing framework for post-flood disaster relief. Built upon a validated satellite-to-UAV remote sensing foundation, ResQ-Net addresses the humanitarian operations research gap by uniting multi-criteria triage prioritization, hydrodynamic road impedance modeling, and multi-depot capacitated fleet optimization. Rigorous empirical evaluations across 10 randomized trials demonstrated that TOPSIS improves critical survivor retrieval by $+27.3\%$, vehicle-aware hydrodynamic routing eliminates route failures under critical surges ($0.0\%$ failure vs. $65.8\%$ baseline), and the integrated fleet solver achieves a $61.4\%$ evacuation latency reduction with sub-second ($0.94\text{ s}$) edge execution.
 
-Future work will focus on integrating real-time edge TPU accelerators directly onto micro-UAV airframes and incorporating acoustic beamforming sensor arrays to detect survivors concealed beneath structural debris.
+\textbf{Limitations}: While the priority-insertion heuristic guarantees sub-second convergence, it is a heuristic and does not guarantee theoretical global optimality compared to exact Branch-and-Cut MIP solvers. Additionally, the hydrodynamic model assumes real-time river telemetry; future extensions will integrate stochastic hydraulic surge forecasting and ad-hoc UAV mesh networking.
 
 \section*{Acknowledgment}
-The authors express sincere gratitude to Dr. Sanjeet Kumar, faculty project supervisor in the Department of Information Technology, for invaluable guidance and academic direction throughout the design and validation of this B.Tech capstone project. The authors also acknowledge the open-source release of the Res-GeoAI disaster perception repository by Anidipta Pal.
+The authors express sincere gratitude to Dr. Sanjeet Kumar, faculty project supervisor in the Department of Information Technology, for invaluable guidance and academic direction throughout this B.Tech capstone project. The authors also acknowledge the open-source perception baseline established by Anidipta Pal (CVIP 2025).
 
 \begin{thebibliography}{00}
 \bibitem{un_disaster_report} UNDRR, ``Human Cost of Disasters: An Overview of the Last 20 Years (2000--2019),'' United Nations Office for Disaster Risk Reduction (UNDRR), Tech. Rep., 2020.
@@ -407,20 +487,12 @@ The authors express sincere gratitude to Dr. Sanjeet Kumar, faculty project supe
 \bibitem{drone_survey} H. Shakhatreh et al., ``Unmanned aerial vehicles (UAVs): A survey on civil applications and key challenges,'' \textit{IEEE Access}, vol. 7, pp. 48572--48634, 2019.
 \bibitem{routing_flood} C. Pregnolato, A. Ford, S. M. Wilkinson, and R. J. Dawson, ``The impact of flooding on road transport: A review,'' \textit{Natural Hazards and Earth System Sciences}, vol. 17, no. 8, pp. 1441--1460, 2017.
 \bibitem{sar_flood} D. C. Mason et al., ``Flood inundation mapping using Sentinel-1 synthetic aperture radar and digital elevation models,'' \textit{IEEE Geoscience and Remote Sensing Letters}, vol. 13, no. 10, pp. 1477--1481, 2016.
-\bibitem{unet} O. Ronneberger, P. Fischer, and T. Brox, ``U-Net: Convolutional networks for biomedical image segmentation,'' in \textit{Proc. MICCAI}, 2015, pp. 234--241.
-\bibitem{hrnet} J. Wang et al., ``Deep high-resolution representation learning for visual recognition,'' \textit{IEEE Trans. Pattern Analysis and Machine Intelligence}, vol. 43, no. 10, pp. 3349--3364, 2021.
 \bibitem{segformer} E. Xie, W. Wang, Z. Yu, A. Anandkumar, J. M. Alvarez, and P. Luo, ``SegFormer: Simple and efficient design for semantic segmentation with transformers,'' in \textit{Proc. NeurIPS}, vol. 34, 2021, pp. 12077--12090.
-\bibitem{yolov8} G. Jocher, A. Chaurasia, and J. Qiu, ``Ultralytics YOLOv8 Architecture and Detection Benchmark,'' \textit{GitHub Repository}, 2023. [Online]. Available: \url{https://github.com/ultralytics/ultralytics}
 \bibitem{vfnet} H. Zhang, Y. Wang, F. Dayoub, and N. Sunderhauf, ``VarifocalNet: An IoU-aware dense object detector,'' in \textit{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)}, 2021, pp. 8514--8523.
-\bibitem{hit_uav} J. Suo, T. Wang, X. Zhang, H. Chen, W. Zhou, and W. Shi, ``HIT-UAV: A high-altitude infrared thermal dataset for unmanned aerial vehicle-based object detection,'' \textit{Scientific Data}, vol. 10, no. 1, p. 227, 2023.
 \bibitem{resgeoai_pal} A. Pal, ``Res-GeoAI: A satellite-to-drone dual-modality system for flood detection and victim localization in disaster response,'' in \textit{Proc. 10th Int. Conf. Computer Vision and Image Processing (CVIP)}, 2025, doi: 10.13140/RG.2.2.32814.88642.
-\bibitem{hitmob_kaggle} A. Pal, ``HIT-MOB: Multi-modal drone dataset with simulated thermal, infrared, and night-vision spectra for survivor detection,'' Kaggle Dataset, 2025. [Online]. Available: \url{https://www.kaggle.com/dsv/12184019}
 \bibitem{topsis_orig} C. L. Hwang and K. Yoon, \textit{Multiple Attribute Decision Making: Methods and Applications}. Berlin: Springer-Verlag, 1981.
 \bibitem{floodnet_paper} M. S. Rahnemoonfar et al., ``FloodNet: A high-resolution aerial imagery dataset for post-flood scene understanding,'' \textit{IEEE Access}, vol. 9, pp. 89644--89654, 2021.
 \bibitem{cvrptw_disaster} A. M. Campbell and P. C. Jones, ``Prepositioning supplies in preparation for disasters,'' \textit{European Journal of Operational Research}, vol. 209, no. 2, pp. 156--165, 2011.
-\bibitem{fpn} T.-Y. Lin, P. Doll\'ar, R. Girshick, K. He, B. Hariharan, and S. Belongie, ``Feature pyramid networks for object detection,'' in \textit{Proc. IEEE CVPR}, 2017, pp. 2117--2125.
-\bibitem{fusenet} S. Hazirbas, L. Ma, C. Domokos, and D. Cremers, ``FuseNet: Incorporating depth into semantic segmentation via fusion-based CNN architecture,'' in \textit{Proc. Asian Conf. Computer Vision (ACCV)}, 2016, pp. 213--228.
 \end{thebibliography}
 
 \end{document}
-

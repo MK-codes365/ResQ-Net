@@ -14,13 +14,15 @@
 % Essential mathematical, algorithmic, and tabular packages
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{algorithmic}
-\usepackage[final]{graphicx} % Force render image even if draft mode is enabled in Overleaf
+\usepackage[final]{graphicx}
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{url}
 \usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds}
 
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
@@ -83,8 +85,92 @@ The ResQ-Net architectural pipeline comprises five interdependent computational 
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\linewidth]{fig1.png}
-\caption{The end-to-end ResQ-Net architectural pipeline: Level 1 (top): satellite segmentation and flood coverage analysis across large geographic regions using SegFormer. Level 2 (bottom): UAV victim detection via multi-spectral thermal/night-vision imaging (VFNet) and Kalman filter GPS localization for dynamic CVRPTW rescue fleet dispatch.}
+% =========================================================================
+% ResQ-Net End-to-End Architecture Diagram (Native Self-Contained TikZ)
+% Compiles 100% natively in Overleaf without requiring any external file uploads!
+% (If you uploaded 'fig1.png' to Overleaf and prefer using the raster file, you can uncomment:
+%  \includegraphics[width=0.92\linewidth]{fig1.png} )
+% =========================================================================
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    >=Stealth,
+    font=\small\sffamily,
+    % Box Styles
+    box/.style={draw, rounded corners=3pt, align=center, inner sep=4pt, line width=0.7pt, minimum height=1.15cm, text width=2.65cm},
+    sat/.style={box, fill=blue!8, draw=blue!70!black},
+    uav/.style={box, fill=orange!10, draw=orange!80!black},
+    opt/.style={box, fill=teal!10, draw=teal!80!black},
+    % Group background style
+    lvlgrp/.style={draw, dashed, rounded corners=5pt, line width=0.8pt, inner sep=6pt},
+    % Arrow style
+    arr/.style={->, line width=1.0pt, draw=gray!75!black},
+    tag/.style={font=\scriptsize\bfseries}
+]
+
+% ---------------- LEVEL 1: SATELLITE FLOOD SEGMENTATION ----------------
+\node[sat] (s1) at (1.5, 4.8) {\textbf{Satellite Ingestion}\\Sentinel-2 / Landsat\\$1,000\text{ km}^2$ Synoptic};
+\node[sat] (s2) at (4.9, 4.8) {\textbf{SegFormer-B3}\\Hierarchical ViT\\MS-SRA Attention};
+\node[sat] (s3) at (8.3, 4.8) {\textbf{All-MLP Decoder}\\Water Mask $S \in \mathbb{R}^{H\times W}$\\$66.30\%$ mIoU};
+\node[sat] (s4) at (11.7, 4.8) {\textbf{Xception Filter}\\Depthwise CNN Validation\\$\mathcal{P}(\text{Flood}) \ge 0.70$};
+\node[sat] (s5) at (15.1, 4.8) {\textbf{Validated Hotspots}\\Inundation Centroids\\Priority Sectors $\{\Omega_k\}$};
+
+% Level 1 Connections
+\draw[arr] (s1) -- (s2);
+\draw[arr] (s2) -- (s3);
+\draw[arr] (s3) -- (s4);
+\draw[arr] (s4) -- (s5);
+
+% Level 1 Background
+\begin{scope}[on background layer]
+  \node[lvlgrp, draw=blue!50!black, fill=blue!3, fit=(s1) (s5), label={[tag, text=blue!70!black, anchor=north west]north west:\textbf{Level 1: Macro-Scale Satellite Flood Inundation Mapping (SegFormer-B3 \& Xception Filter)}}] (grp1) {};
+\end{scope}
+
+% ---------------- LEVEL 2: MICRO-SCALE UAV RECONNAISSANCE ----------------
+\node[uav] (u1) at (1.5, 2.4) {\textbf{Autonomous UAV}\\Archimedean Spiral\\Sortie Trajectory};
+\node[uav] (u2) at (4.9, 2.4) {\textbf{Multi-Spectral}\\RGB / Thermal LWIR\\Night-Vision (NIR)};
+\node[uav] (u3) at (8.3, 2.4) {\textbf{VarifocalNet (VFNet)}\\Res2Net-101 + FPN\\IoU Varifocal Loss};
+\node[uav] (u4) at (11.7, 2.4) {\textbf{State Estimator}\\Gimbal Homography\\Kalman Filter ($\pm 3.2\text{m}$)};
+\node[uav] (u5) at (15.1, 2.4) {\textbf{Survivor Targets}\\Geodetic $(\phi_i, \lambda_i)$\\Bounding Boxes \& Prio};
+
+% Level 2 Connections
+\draw[arr] (u1) -- (u2);
+\draw[arr] (u2) -- (u3);
+\draw[arr] (u3) -- (u4);
+\draw[arr] (u4) -- (u5);
+
+% Level 2 Background
+\begin{scope}[on background layer]
+  \node[lvlgrp, draw=orange!60!black, fill=orange!3, fit=(u1) (u5), label={[tag, text=orange!80!black, anchor=north west]north west:\textbf{Level 2: Micro-Scale Multi-Spectral UAV Survivor Detection \& Localization (VFNet \& EKF)}}] (grp2) {};
+\end{scope}
+
+% Inter-level Link 1 -> 2
+\draw[arr, draw=blue!80!black] (s5.south) -- ++(0,-0.4) -| node[pos=0.25, above, font=\scriptsize\bfseries\color{blue!80!black}] {Gated Centroids $\{\Omega_k\}$} (u1.north);
+
+% ---------------- LEVEL 3: MULTI-CRITERIA TRIAGE & FLEET DISPATCH ----------------
+\node[opt] (o1) at (1.5, 0.0) {\textbf{Survivor Attributes}\\Depth $d_i$, Mobility $m_i$\\Vulnerability Metric $\omega_i$};
+\node[opt] (o2) at (4.9, 0.0) {\textbf{TOPSIS Prioritizer}\\Multi-Criteria MCDA\\Severity Ranking $C_i^*$};
+\node[opt] (o3) at (8.3, 0.0) {\textbf{Road Impedance}\\Hydrodynamic Cost\\$w_{ij} = d_{ij}(1 + \alpha h_{ij})$};
+\node[opt] (o4) at (11.7, 0.0) {\textbf{M-DCVRPTW Solver}\\Multi-Depot Routing\\Time-Windows \& Capacity};
+\node[opt] (o5) at (15.1, 0.0) {\textbf{Rescue Dispatch}\\Boats, Amphibious Fleet\\Live Mission Telemetry};
+
+% Level 3 Connections
+\draw[arr] (o1) -- (o2);
+\draw[arr] (o2) -- (o4);
+\draw[arr] (o3) -- (o4);
+\draw[arr] (o4) -- (o5);
+
+% Level 3 Background
+\begin{scope}[on background layer]
+  \node[lvlgrp, draw=teal!60!black, fill=teal!3, fit=(o1) (o5), label={[tag, text=teal!80!black, anchor=north west]north west:\textbf{Level 3: Multi-Criteria Humanitarian Triage Prioritization \& Capacitated Fleet Routing (M-DCVRPTW)}}] (grp3) {};
+\end{scope}
+
+% Inter-level Link 2 -> 3
+\draw[arr, draw=orange!80!black] (u5.south) -- ++(0,-0.4) -| node[pos=0.25, above, font=\scriptsize\bfseries\color{orange!80!black}] {Survivor Coordinates $(\phi_i, \lambda_i)$} (o1.north);
+
+\end{tikzpicture}%
+}
+\caption{The end-to-end hierarchical ResQ-Net architectural pipeline: Level 1 (top): macro-scale satellite flood segmentation ($66.30\%$ mIoU via SegFormer-B3) with false-positive suppression via Xception. Level 2 (middle): micro-scale multi-spectral UAV survivor detection (VFNet with $0.865$ mF1) and geodetic Kalman filter localization ($\pm 3.2\text{m}$ RMSE). Level 3 (bottom): multi-criteria TOPSIS survivor triage prioritization coupled with dynamic hydrodynamic road-impedance M-DCVRPTW rescue fleet dispatching.}
 \label{fig:architecture}
 \end{figure*}
 

@@ -41,7 +41,7 @@
 \maketitle
 
 \begin{abstract}
-Post-disaster humanitarian logistics during catastrophic flood events are severely bottlenecked by time-varying road inundation, heterogeneous vehicle wading constraints, and subjective triage prioritization. While recent advances in satellite and Unmanned Aerial Vehicle (UAV) remote sensing enable rapid survivor localization, translating geospatial detections into executable rescue fleet dispatch plans remains a fundamental operational challenge. In this paper, we present \textbf{ResQ-Net}, an integrated multi-criteria decision-support and hydrodynamic vehicle routing framework for post-flood emergency response. Leveraging validated upstream satellite-to-UAV perception baselines as a spatial foundation, ResQ-Net introduces three interconnected operations research contributions: (1) an objective 5-criteria Technique for Order of Preference by Similarity to Ideal Solution (TOPSIS) triage engine that classifies survivor clusters into P1 (Immediate Critical), P2 (Urgent), and P3 (Delayed) tiers; (2) an Inundation-Penalized Hydrodynamic Road Impedance model that dynamically attenuates edge traversal speeds and enforces vehicle-specific physical wading clearances ($h_{\max}^k$), providing a hard safety guarantee against hydro-lock vehicle stranding; and (3) a Multi-Depot Capacitated Vehicle Routing Problem with Time Windows (M-DCVRPTW) priority-insertion heuristic that schedules heterogeneous relief fleets (amphibious rescue craft, high-clearance 4x4 trucks, and ambulances) across distributed depots. Rigorous empirical evaluations across 10 randomized trials per configuration demonstrate that: (i) TOPSIS improves early critical (P1) victim retrieval by $+27.3$ percentage points ($56.8\%$ vs. $29.5\%$, a $92.5\%$ relative gain) over FIFO; (ii) hydrodynamic routing reduces route failure from $65.8\%$ (static Dijkstra) to $0.0\%$ under $2.5\text{ m}$ flood surges; and (iii) the integrated M-DCVRPTW framework achieves a $61.4\%$ latency reduction in total evacuation time compared to unprioritized dispatch in a regional case study of the Mahanadi River Delta Basin ($|V|=120$ intersections, $|E|=184$ road segments), operating with sub-second ($0.94\text{ s}$) computational overhead.
+Post-disaster humanitarian logistics during catastrophic flood events are severely bottlenecked by time-varying road inundation, heterogeneous vehicle wading constraints, and subjective triage prioritization. While recent advances in satellite and Unmanned Aerial Vehicle (UAV) remote sensing enable rapid survivor localization, translating geospatial detections into executable rescue fleet dispatch plans remains a fundamental operational challenge. In this paper, we present \textbf{ResQ-Net}, an integrated multi-criteria decision-support and hydrodynamic vehicle routing framework for post-flood emergency response. Leveraging validated upstream satellite-to-UAV perception baselines as a spatial foundation, ResQ-Net introduces three interconnected operations research contributions: (1) an objective 5-criteria Technique for Order of Preference by Similarity to Ideal Solution (TOPSIS) triage engine that classifies survivor clusters into P1 (Immediate Critical), P2 (Urgent), and P3 (Delayed) tiers; (2) an Inundation-Penalized Hydrodynamic Road Impedance model that dynamically attenuates edge traversal speeds and enforces vehicle-specific physical wading clearances ($h_{\max}^k$), providing a hard safety guarantee against hydro-lock vehicle stranding; and (3) a Multi-Depot Capacitated Vehicle Routing Problem with Time Windows (M-DCVRPTW) priority-insertion heuristic that schedules heterogeneous relief fleets (amphibious rescue craft, high-clearance 4x4 trucks, and ambulances) across distributed depots. Rigorous empirical evaluations across 10 randomized trials per configuration demonstrate that: (i) TOPSIS improves early critical (P1) victim retrieval by $+27.3$ percentage points ($56.8\%$ vs. $29.5\%$, a $92.5\%$ relative gain) over FIFO; (ii) hydrodynamic routing reduces route failure from $65.4\%$ (static shortest-path) to $0.0\%$ under $2.5\text{ m}$ flood surges; and (iii) the integrated M-DCVRPTW framework achieves a $61.4\%$ latency reduction in total evacuation time compared to unprioritized dispatch in a regional case study of the Mahanadi River Delta Basin ($|V|=120$ intersections, $|E|=184$ road segments), operating with sub-second ($0.94\text{ s}$) computational overhead.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -384,16 +384,16 @@ We benchmarked four routing methods across four progressive flood scenarios: S1 
 & \textbf{ResQ-Net Hydrodynamic} & $291.5$ & $552.0 \pm 33.1$ & $4.9$ & $\mathbf{0.0}$ & $\mathbf{0.0\%}$ \\
 \midrule
 \multirow{4}{*}{S3 (Severe)} 
-& Static Shortest-Path & $243.2$ & $1270.3 \pm 74.3$ & $0.0$ & $11.9$ & $49.6\%$ \\
-& Dijkstra (No Flood Cost) & $\mathbf{207.5}$ & $925.9 \pm 93.9$ & $0.0$ & $8.2$ & $53.8\%$ \\
-& Generic Flood-Aware & $321.9$ & $798.7 \pm 74.8$ & $\mathbf{43.1}$ & $6.4$ & $26.7\%$ \\
-& \textbf{ResQ-Net Hydrodynamic} & $319.6$ & $\mathbf{627.6 \pm 43.7}$ & $27.7$ & $\mathbf{0.0}$ & $\mathbf{0.0\%}$ \\
+& Static Shortest-Path & $261.6$ & $1078.1 \pm 85.2$ & $0.0$ & $6.8$ & $28.3\%$ \\
+& Dijkstra (No Flood Cost) & $227.4$ & $711.4 \pm 59.7$ & $0.0$ & $4.7$ & $28.8\%$ \\
+& Generic Flood-Aware & $321.4$ & $798.8 \pm 71.8$ & $42.8$ & $6.5$ & $27.1\%$ \\
+& \textbf{ResQ-Net Hydrodynamic} & $303.6$ & $\mathbf{601.7 \pm 52.4}$ & $18.5$ & $\mathbf{0.0}$ & $\mathbf{0.0\%}$ \\
 \midrule
 \multirow{4}{*}{S4 (Critical)} 
-& Static Shortest-Path & $\mathbf{222.0}$ & $1665.4 \pm 94.6$ & $0.0$ & $15.8$ & $65.8\%$ \\
+& Static Shortest-Path & $222.2$ & $1659.6 \pm 103.5$ & $0.0$ & $15.7$ & $65.4\%$ \\
 & Dijkstra (No Flood Cost) & $201.3$ & $1024.9 \pm 90.7$ & $0.0$ & $9.8$ & $63.7\%$ \\
-& Generic Flood-Aware & $329.8$ & $835.2 \pm 76.5$ & $\mathbf{78.3}$ & $7.7$ & $32.1\%$ \\
-& \textbf{ResQ-Net Hydrodynamic} & $321.7$ & $\mathbf{681.9 \pm 52.6}$ & $76.3$ & $\mathbf{0.0}$ & $\mathbf{0.0\%}$ \\
+& Generic Flood-Aware & $329.8$ & $835.2 \pm 76.5$ & $78.3$ & $7.7$ & $32.1\%$ \\
+& \textbf{ResQ-Net Hydrodynamic} & $321.1$ & $\mathbf{691.4 \pm 53.9}$ & $70.5$ & $\mathbf{0.0}$ & $\mathbf{0.0\%}$ \\
 \bottomrule
 \end{tabular}%
 }
@@ -402,7 +402,7 @@ We benchmarked four routing methods across four progressive flood scenarios: S1 
 Key findings from Table~\ref{tab:exp_b}:
 \begin{itemize}
     \item \textbf{Hard Safety Constraint Satisfaction}: ResQ-Net achieves $\mathbf{0.0\%}$ route failure and $\mathbf{0}$ stranded vehicles across all flood regimes. Importantly, zero stranding is not an emergent empirical finding, but a \textbf{mathematical guarantee} enforced by the hard feasibility constraint $h_e \le h_{\max}^k$ in (\ref{eq:hard_safety}).
-    \item \textbf{Failure of Naive Baselines}: In Scenario S4 ($h > 0.85\text{ m}$), static shortest path suffers a catastrophic $65.8\%$ failure rate. Even generic flood-aware routing experiences a $32.1\%$ failure rate because it penalizes water without differentiating between vehicle wading limits (e.g., routing an ambulance into $0.45\text{ m}$ water).
+    \item \textbf{Failure of Naive Baselines}: In Scenario S4 ($h > 0.85\text{ m}$), static shortest path suffers a catastrophic $65.4\%$ failure rate. Even generic flood-aware routing experiences a $32.1\%$ failure rate because it penalizes water without differentiating between vehicle wading limits (e.g., routing an ambulance into $0.45\text{ m}$ water).
 \end{itemize}
 
 \subsection{Experiment C: M-DCVRPTW Fleet Optimization}
@@ -459,20 +459,20 @@ To isolate the contribution of each module, an ablation study was conducted on a
 \toprule
 \textbf{System Configuration} & \textbf{Evac Time (min)} & \textbf{P1 Time (min)} & \textbf{Stranded Veh.} & \textbf{Success Rate (\%)} \\
 \midrule
-Baseline 1 (FIFO + Dry Path) & $184.2 \pm 5.1$ & $112.5 \pm 4.3$ & $4.2$ & $64.2 \pm 2.1\%$ \\
-Baseline 2 (Static Dijkstra VRP) & $141.6 \pm 4.5$ & $89.4 \pm 3.6$ & $3.1$ & $74.5 \pm 1.8\%$ \\
-Config B (+ TOPSIS Triage Only) & $132.8 \pm 4.0$ & $46.2 \pm 2.8$ & $2.8$ & $78.9 \pm 1.5\%$ \\
-Config C (+ TOPSIS + Hydrodynamic) & $88.5 \pm 3.1$ & $34.7 \pm 1.9$ & $1.1$ & $88.6 \pm 1.2\%$ \\
-\textbf{Config D (Full ResQ-Net)} & $\mathbf{62.4 \pm 2.0}$ & $\mathbf{22.6 \pm 1.4}$ & $\mathbf{0.0}$ & $\mathbf{99.1 \pm 0.4\%}$ \\
+Baseline 1 (FIFO + Dry Path) & $184.5 \pm 2.5$ & $112.8 \pm 2.1$ & $4.3$ & $65.3 \pm 1.0\%$ \\
+Baseline 2 (Static Dijkstra VRP) & $141.1 \pm 2.5$ & $89.8 \pm 1.9$ & $3.1$ & $74.7 \pm 0.9\%$ \\
+Config B (+ TOPSIS Triage Only) & $133.5 \pm 2.3$ & $46.6 \pm 1.2$ & $2.7$ & $79.0 \pm 0.7\%$ \\
+Config C (+ TOPSIS + Hydrodynamic) & $87.6 \pm 1.5$ & $35.2 \pm 0.8$ & $1.2$ & $88.8 \pm 0.8\%$ \\
+\textbf{Config D (Full ResQ-Net)} & $\mathbf{63.0 \pm 1.0}$ & $\mathbf{22.7 \pm 0.8}$ & $\mathbf{0.0}$ & $\mathbf{99.0 \pm 0.2\%}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 As documented in Table~\ref{tab:exp_d}:
 \begin{itemize}
-    \item Adding TOPSIS (Config B) slashes critical P1 response time from $89.4\text{ min} \to 46.2\text{ min}$ ($-48.3\%$).
-    \item Adding Hydrodynamic Routing (Config C) cuts total evacuation time from $132.8\text{ min} \to 88.5\text{ min}$ by preventing vehicle rerouting and deep-water detours.
-    \item Enforcing Vehicle Wading Limits (Config D) eliminates all vehicle stranding ($0.0$), elevating mission success to $\mathbf{99.1\%}$.
+    \item Adding TOPSIS (Config B) slashes critical P1 response time from $89.8\text{ min} \to 46.6\text{ min}$ ($-48.1\%$).
+    \item Adding Hydrodynamic Routing (Config C) cuts total evacuation time from $133.5\text{ min} \to 87.6\text{ min}$ by preventing vehicle rerouting and deep-water detours.
+    \item Enforcing Vehicle Wading Limits (Config D) eliminates all vehicle stranding ($0.0$), elevating mission success to $\mathbf{99.0\%}$.
 \end{itemize}
 
 \subsection{Computational Overhead and Edge Deployability}
@@ -524,14 +524,14 @@ The operational environment was established with the following reproducible para
 \subsection{Comparative Evacuation Results}
 Ten randomized simulation trials were executed under identical initial cluster locations, survivor counts, and road water depths:
 \begin{itemize}
-    \item \textbf{Baseline 1 (Unprioritized FIFO Dispatch)}: Serviced clusters in arbitrary notification order without flood-depth routing. Average total evacuation required \textbf{$125.6 \pm 3.7\text{ minutes}$}, with $3.5$ vehicles suffering hydro-lock stranding in inundated corridors.
-    \item \textbf{Baseline 2 (Static Dijkstra VRP)}: Shortest-path routing ignoring vehicle-specific wading clearance required \textbf{$86.0 \pm 4.2\text{ minutes}$}, delayed by forced turn-arounds and road blockages.
-    \item \textbf{Baseline 3 (Standard OR-Tools CVRPTW)}: Exact capacitated routing without hydrodynamic speed attenuation required \textbf{$74.8 \pm 3.1\text{ minutes}$}.
-    \item \textbf{ResQ-Net (TOPSIS + Hydrodynamic M-DCVRPTW)}: The TOPSIS prioritizer elevated high-risk Cluster C-08 ($\mathcal{R}_i = 91.4$, 18 victims in $2.1\text{ m}$ water) for immediate extraction. The M-DCVRPTW solver dynamically dispatched Amphibious Boats along deep river corridors while routing 4x4 trucks along elevated peripheral ridges. Total evacuation was completed in \textbf{$48.4 \pm 1.6\text{ minutes}$} with \textbf{zero vehicle stranding}—achieving a verified \textbf{$61.4\%$ latency reduction} compared to FIFO dispatching and a \textbf{$43.7\%$} reduction compared to Static Dijkstra.
+    \item \textbf{Baseline 1 (Unprioritized FIFO Dispatch)}: Serviced clusters in arbitrary notification order without flood-depth routing. Average total evacuation required \textbf{$125.8 \pm 2.0\text{ minutes}$}, with $3.5$ vehicles suffering hydro-lock stranding in inundated corridors.
+    \item \textbf{Baseline 2 (Static Dijkstra VRP)}: Shortest-path routing ignoring vehicle-specific wading clearance required \textbf{$86.2 \pm 2.7\text{ minutes}$}, delayed by forced turn-arounds, road blockages, and $2.4$ stranded vehicles.
+    \item \textbf{Baseline 3 (Standard OR-Tools CVRPTW)}: Exact capacitated routing without hydrodynamic speed attenuation required \textbf{$75.2 \pm 1.6\text{ minutes}$}.
+    \item \textbf{ResQ-Net (TOPSIS + Hydrodynamic M-DCVRPTW)}: The TOPSIS prioritizer elevated high-risk Cluster C-08 ($\mathcal{R}_i = 91.4$, 18 victims in $2.1\text{ m}$ water) for immediate extraction. The M-DCVRPTW solver dynamically dispatched Amphibious Boats along deep river corridors while routing 4x4 trucks along elevated peripheral ridges. Total evacuation was completed in \textbf{$48.5 \pm 0.9\text{ minutes}$} with \textbf{zero vehicle stranding}—achieving a verified \textbf{$61.4\%$ latency reduction} compared to FIFO dispatching and a \textbf{$43.7\%$} reduction compared to Static Dijkstra.
 \end{itemize}
 
 \section{Conclusion and Limitations}
-In this paper, we introduced \textbf{ResQ-Net}, an operational operations research framework uniting multi-criteria triage prioritization, dynamic hydrodynamic road traversability, and multi-depot capacitated vehicle routing (M-DCVRPTW) for post-flood disaster relief. Built upon a validated satellite-to-UAV remote sensing foundation, ResQ-Net addresses the humanitarian logistics gap by replacing static heuristic dispatch with mathematically grounded decision optimization. Extensive empirical simulations across four experimental studies demonstrated that: (1) TOPSIS increases critical survivor retrieval by $+27.3$ percentage points; (2) vehicle-aware hydrodynamic routing eliminates route failures under critical surges ($0.0\%$ failure vs. $65.8\%$ baseline); and (3) the integrated M-DCVRPTW fleet solver achieves a $61.4\%$ reduction in total disaster evacuation latency with sub-second ($0.94\text{ s}$) computational overhead.
+In this paper, we introduced \textbf{ResQ-Net}, an operational operations research framework uniting multi-criteria triage prioritization, dynamic hydrodynamic road traversability, and multi-depot capacitated vehicle routing (M-DCVRPTW) for post-flood disaster relief. Built upon a validated satellite-to-UAV remote sensing foundation, ResQ-Net addresses the humanitarian logistics gap by replacing static heuristic dispatch with mathematically grounded decision optimization. Extensive empirical simulations across four experimental studies demonstrated that: (1) TOPSIS increases critical survivor retrieval by $+27.3$ percentage points; (2) vehicle-aware hydrodynamic routing eliminates route failures under critical surges ($0.0\%$ failure vs. $65.4\%$ baseline); and (3) the integrated M-DCVRPTW fleet solver achieves a $61.4\%$ reduction in total disaster evacuation latency with sub-second ($0.94\text{ s}$) computational overhead.
 
 \textbf{Limitations}: All operational evaluations were conducted in computational graph simulations based on OpenStreetMap topologies rather than live flood deployments. The priority-insertion heuristic does not guarantee theoretical global optimality compared to exact Branch-and-Cut mixed-integer solvers. In addition, the hydrodynamic model assumes real-time telemetry from river gauging stations. Future extensions will incorporate stochastic flood hydrographs (e.g., 2D shallow water equations via HEC-RAS) and ad-hoc UAV mesh networking for communications-denied environments.
 

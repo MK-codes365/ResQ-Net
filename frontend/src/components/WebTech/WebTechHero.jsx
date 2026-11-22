@@ -8,6 +8,17 @@ export default function WebTechHero({ onLaunchDashboard }) {
 
   return (
     <div id="hero-section">
+      {/* Cinematic Ambient Background Video */}
+      <video
+        src="/videos/vid1.mp4"
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="hero-bg-video"
+      />
+      <div className="hero-video-overlay" />
+
       <div className="hero-title">
         <div className="hero-badge-pill">
           <span>Dual-Modality Remote Sensing &amp; Disaster Triage</span>

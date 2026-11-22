@@ -23,8 +23,19 @@ export default function WebTechPortfolio({ onLaunchDashboard }) {
         </div>
 
         <div className="portfolio-slider-card">
-          <div className="portfolio-img-box">
-            <img src="/webtech/imgs/portfolio-1.png" alt="Mahanadi Delta Basin Case Study" />
+          <div className="portfolio-img-box" style={{ position: 'relative', overflow: 'hidden', borderRadius: '8px' }}>
+            <div className="video-live-badge" style={{ borderColor: 'rgba(0, 210, 255, 0.6)', color: '#00d2ff' }}>
+              <span className="live-dot" style={{ background: '#00d2ff' }} />
+              <span>THEATER DISPATCH SORTIE</span>
+            </div>
+            <video
+              src="/videos/vid5.mp4"
+              autoPlay
+              loop
+              muted
+              playsInline
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', minHeight: '320px' }}
+            />
           </div>
 
           <div className="portfolio-details">

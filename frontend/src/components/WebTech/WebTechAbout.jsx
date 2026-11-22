@@ -12,8 +12,19 @@ export default function WebTechAbout({ onLaunchDashboard }) {
         </div>
 
         <div className="about-grid">
-          <div className="about-img-frame">
-            <img src="/webtech/imgs/about-us.png" alt="ResQ-Net System Architecture Overview" />
+          <div className="about-img-frame" style={{ position: 'relative' }}>
+            <div className="video-live-badge">
+              <span className="live-dot" />
+              <span>LIVE RECON DRONE FEED</span>
+            </div>
+            <video
+              src="/videos/vid2.mp4"
+              autoPlay
+              loop
+              muted
+              playsInline
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
           </div>
 
           <div className="about-text-content">

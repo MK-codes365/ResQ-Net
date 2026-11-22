@@ -7,6 +7,7 @@ import WebTechHero from './WebTechHero';
 import WebTechAbout from './WebTechAbout';
 import WebTechCounter from './WebTechCounter';
 import WebTechSolutions from './WebTechSolutions';
+import WebTechVideoShowcase from './WebTechVideoShowcase';
 import WebTechServices from './WebTechServices';
 import WebTechPortfolio from './WebTechPortfolio';
 import WebTechContact from './WebTechContact';
@@ -37,6 +38,9 @@ export default function WebTechLanding({ onLaunchDashboard }) {
 
       {/* Core Technical Solutions (4 Pillars) */}
       <WebTechSolutions />
+
+      {/* Interactive Reconnaissance Video Showcase (Feeds 1 to 5) */}
+      <WebTechVideoShowcase onLaunchDashboard={onLaunchDashboard} />
 
       {/* Hierarchical Pipeline Accordion */}
       <WebTechServices />

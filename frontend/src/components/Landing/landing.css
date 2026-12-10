@@ -65,7 +65,7 @@
 :root {
   --rl-primary: #121212;
   --rl-secondary: #1E1E1E;
-  --rl-text-muted: #a1a1a1;
+  --rl-text-muted: #b8bec8;
   --rl-text-light: #f1f1f1;
   --rl-accent: #00d2ff;
   --rl-accent-glow: rgba(0, 210, 255, 0.25);
@@ -77,12 +77,12 @@
   min-height: 100vh;
   margin: 0;
   padding: 0;
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1rem;
   background-color: var(--rl-primary);
   color: var(--rl-text-muted);
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  overflow-x: clip;
   box-sizing: border-box;
 }
 
@@ -115,15 +115,17 @@
 /* 3. DUST CANVAS */
 #dustCanvas {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: 100vh;
+  height: 100%;
   pointer-events: none;
   z-index: 1;
+  transform: translateZ(0);
+  will-change: transform;
+  contain: strict;
 }
 
-/* 4. NAVBAR (GLASSMORPHIC STICKY) */
+/* 4. NAVBAR (GLASSMORPHIC STICKY - GPU COMPOSITED) */
 .resq-navbar {
   position: fixed;
   top: 0;
@@ -134,11 +136,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(18, 18, 18, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(14, 15, 18, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--rl-border-light);
-  transition: all 0.3s ease;
+  transform: translateZ(0);
+  will-change: transform;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .resq-brand {
@@ -197,7 +201,7 @@
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .resq-cta-btn:hover {
@@ -225,7 +229,8 @@
   justify-content: center;
   align-items: center;
   text-align: center;
-  background-image: url('/landing/imgs/hero-img.png');
+  background-color: #0b0d12;
+  background-image: linear-gradient(180deg, rgba(11, 13, 18, 0.58) 0%, rgba(18, 18, 18, 0.86) 100%), url('/landing/imgs/hero-img.webp');
   background-size: cover;
   background-position: center right;
   background-repeat: no-repeat;
@@ -261,9 +266,7 @@
   font-size: 4rem;
   line-height: 1.15;
   color: var(--rl-text-light);
-  background: linear-gradient(130deg, #eff1ff 30%, #121212 70%);
-  background-position: 50% 75%;
-  background-size: 200% 100%;
+  background: linear-gradient(130deg, #ffffff 40%, #94a3b8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -303,7 +306,7 @@
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 .btn-hero-primary:hover {
@@ -333,7 +336,7 @@
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .btn-hero-outline:hover {
@@ -407,12 +410,48 @@
   letter-spacing: 2px;
 }
 
-/* 6. ABOUT US SECTION */
+/* 6. ABOUT US SECTION + LIVE VIDEO BADGE */
+.video-live-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.38rem 0.8rem;
+  background: rgba(10, 12, 16, 0.82);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  border-radius: 999px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f8fafc;
+  pointer-events: none;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  flex-shrink: 0;
+  animation: resqPulseOpacity 1.6s ease-in-out infinite;
+}
+
+@keyframes resqPulseOpacity {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
 #about-us {
   position: relative;
   background: linear-gradient(180deg, #000000 30%, #1E1E1E 67%);
   width: 100%;
   padding: 6rem 3rem;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 720px;
 }
 
 .about-us-container {
@@ -448,6 +487,9 @@
 
 .about-img-frame {
   position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #090b0f;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -478,6 +520,8 @@
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   padding: 3rem 2rem;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 220px;
 }
 
 .counter-grid {
@@ -524,6 +568,8 @@
   background: linear-gradient(0deg, #000000 30%, #1E1E1E 67%);
   width: 100%;
   padding: 6rem 3rem;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 650px;
 }
 
 .cards-grid {
@@ -539,7 +585,7 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 12px;
   padding: 2.25rem 1.5rem;
-  transition: all 0.3s ease;
+  transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
   display: flex;
   flex-direction: column;
 }
@@ -559,9 +605,7 @@
   font-family: 'Neutral Face', sans-serif;
   font-size: 1.25rem;
   color: var(--rl-text-light);
-  background: linear-gradient(164deg, #eff1ff 40%, #121212 75%);
-  background-position: 50% 75%;
-  background-size: 200% 100%;
+  background: linear-gradient(164deg, #ffffff 45%, #a1a1aa 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -588,6 +632,8 @@
   background: radial-gradient(circle at top left, #111111 10%, #000000 67%);
   width: 100%;
   padding: 6rem 3rem;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 650px;
 }
 
 .services-accordion {
@@ -659,6 +705,13 @@
   background: radial-gradient(circle at top right, #111111 10%, #000000 67%);
   width: 100%;
   padding: 6rem 3rem;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 700px;
+}
+
+#video-showcase {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 780px;
 }
 
 .portfolio-wrapper {
@@ -675,6 +728,12 @@
   border-radius: 12px;
   padding: 3rem;
   align-items: center;
+}
+
+.portfolio-img-box {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #090b0f;
 }
 
 .portfolio-img-box img {

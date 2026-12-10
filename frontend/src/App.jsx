@@ -1,13 +1,32 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import LandingPage from './components/Landing/LandingPage';
-import DashboardShell from './components/Dashboard/DashboardShell';
-import DashboardOverview from './components/Dashboard/DashboardOverview';
-import EmergencyMapView from './components/Dashboard/EmergencyMapView';
-import CommandCenterView from './components/Dashboard/CommandCenterView';
-import PredictionsView from './components/Dashboard/PredictionsView';
-import TimelineQueueView from './components/Dashboard/TimelineQueueView';
-import FleetDepotsView from './components/Dashboard/FleetDepotsView';
-import DroneVisionModal from './components/DroneVisionModal';
+
+const DashboardShell = lazy(() => import('./components/Dashboard/DashboardShell'));
+const DashboardOverview = lazy(() => import('./components/Dashboard/DashboardOverview'));
+const EmergencyMapView = lazy(() => import('./components/Dashboard/EmergencyMapView'));
+const CommandCenterView = lazy(() => import('./components/Dashboard/CommandCenterView'));
+const PredictionsView = lazy(() => import('./components/Dashboard/PredictionsView'));
+const TimelineQueueView = lazy(() => import('./components/Dashboard/TimelineQueueView'));
+const FleetDepotsView = lazy(() => import('./components/Dashboard/FleetDepotsView'));
+const DroneVisionModal = lazy(() => import('./components/DroneVisionModal'));
+
+const DASHBOARD_FALLBACK = (
+  <div
+    style={{
+      minHeight: '100vh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: '#020817',
+      color: '#00d2ff',
+      fontFamily: 'monospace',
+      fontSize: '0.9rem',
+      letterSpacing: '0.1em',
+    }}
+  >
+    INITIALIZING TACTICAL COMMAND DECK...
+  </div>
+);
 
 import {
   dispatchFleet,
@@ -274,123 +293,129 @@ export default function App() {
   }
 
   return (
-    <DashboardShell
-      activeTab={activeTab}
-      onSelectTab={setActiveTab}
-      status={status}
-      triageQueue={triageQueue}
-      eventsLog={eventsLog}
-      searchQuery={searchQuery}
-      onSearchChange={setSearchQuery}
-      onTriggerDetection={handleTriggerDetection}
-      isDetecting={isDetecting}
-      onReturnHome={handleReturnHome}
-    >
-      {activeTab === 'dashboard' && (
-        <DashboardOverview
-          status={status}
-          triageQueue={triageQueue}
-          roadGeoJSON={roadGeoJSON}
-          missions={missions}
-          searchQuery={searchQuery}
-          onNavigateTab={setActiveTab}
-          onSelectCluster={handleSelectCluster}
-          onOpenDroneModal={handleOpenDroneModal}
-          onEvacuateCluster={handleEvacuateCluster}
-          onDispatchFleet={handleDispatchFleet}
-        />
-      )}
+    <Suspense fallback={DASHBOARD_FALLBACK}>
+      <DashboardShell
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        status={status}
+        triageQueue={triageQueue}
+        eventsLog={eventsLog}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onTriggerDetection={handleTriggerDetection}
+        isDetecting={isDetecting}
+        onReturnHome={handleReturnHome}
+      >
+        <Suspense fallback={<div style={{ padding: '2rem', color: '#94a3b8', fontFamily: 'monospace' }}>Loading view...</div>}>
+          {activeTab === 'dashboard' && (
+            <DashboardOverview
+              status={status}
+              triageQueue={triageQueue}
+              roadGeoJSON={roadGeoJSON}
+              missions={missions}
+              searchQuery={searchQuery}
+              onNavigateTab={setActiveTab}
+              onSelectCluster={handleSelectCluster}
+              onOpenDroneModal={handleOpenDroneModal}
+              onEvacuateCluster={handleEvacuateCluster}
+              onDispatchFleet={handleDispatchFleet}
+            />
+          )}
 
-      {activeTab === 'map' && (
-        <EmergencyMapView
-          status={status}
-          triageQueue={triageQueue}
-          roadGeoJSON={roadGeoJSON}
-          floodGeoJSON={floodGeoJSON}
-          depots={status?.depots || []}
-          missions={missions}
-          selectedVehicle={selectedVehicle}
-          onVehicleChange={handleVehicleChange}
-          onSimulateWaterRise={handleSimulateWaterRise}
-          onDispatchFleet={handleDispatchFleet}
-          isDispatching={isDispatching}
-          selectedClusterId={selectedClusterId}
-          onSelectCluster={handleSelectCluster}
-          onOpenDroneModal={handleOpenDroneModal}
-          onEvacuateCluster={handleEvacuateCluster}
-        />
-      )}
+          {activeTab === 'map' && (
+            <EmergencyMapView
+              status={status}
+              triageQueue={triageQueue}
+              roadGeoJSON={roadGeoJSON}
+              floodGeoJSON={floodGeoJSON}
+              depots={status?.depots || []}
+              missions={missions}
+              selectedVehicle={selectedVehicle}
+              onVehicleChange={handleVehicleChange}
+              onSimulateWaterRise={handleSimulateWaterRise}
+              onDispatchFleet={handleDispatchFleet}
+              isDispatching={isDispatching}
+              selectedClusterId={selectedClusterId}
+              onSelectCluster={handleSelectCluster}
+              onOpenDroneModal={handleOpenDroneModal}
+              onEvacuateCluster={handleEvacuateCluster}
+            />
+          )}
 
-      {activeTab === 'triage' && (
-        <TimelineQueueView
-          clusters={triageQueue}
-          eventsLog={eventsLog}
-          onSelectCluster={handleSelectCluster}
-          onOpenDroneModal={handleOpenDroneModal}
-          onEvacuateCluster={handleEvacuateCluster}
-          onNavigateMap={() => setActiveTab('map')}
-        />
-      )}
+          {activeTab === 'triage' && (
+            <TimelineQueueView
+              clusters={triageQueue}
+              eventsLog={eventsLog}
+              onSelectCluster={handleSelectCluster}
+              onOpenDroneModal={handleOpenDroneModal}
+              onEvacuateCluster={handleEvacuateCluster}
+              onNavigateMap={() => setActiveTab('map')}
+            />
+          )}
 
-      {activeTab === 'prediction' && (
-        <PredictionsView
-          status={status}
-          triageQueue={triageQueue}
-          roadGeoJSON={roadGeoJSON}
-          floodGeoJSON={floodGeoJSON}
-          onSimulateWaterRise={handleSimulateWaterRise}
-        />
-      )}
+          {activeTab === 'prediction' && (
+            <PredictionsView
+              status={status}
+              triageQueue={triageQueue}
+              roadGeoJSON={roadGeoJSON}
+              floodGeoJSON={floodGeoJSON}
+              onSimulateWaterRise={handleSimulateWaterRise}
+            />
+          )}
 
-      {activeTab === 'fleet' && (
-        <FleetDepotsView
-          status={status}
-          depots={status?.depots || []}
-          missions={missions}
-          selectedVehicle={selectedVehicle}
-          onVehicleChange={(v) => {
-            handleVehicleChange(v);
-          }}
-          onDispatchFleet={handleDispatchFleet}
-          isDispatching={isDispatching}
-          onNavigateMap={() => setActiveTab('map')}
-        />
-      )}
+          {activeTab === 'fleet' && (
+            <FleetDepotsView
+              status={status}
+              depots={status?.depots || []}
+              missions={missions}
+              selectedVehicle={selectedVehicle}
+              onVehicleChange={(v) => {
+                handleVehicleChange(v);
+              }}
+              onDispatchFleet={handleDispatchFleet}
+              isDispatching={isDispatching}
+              onNavigateMap={() => setActiveTab('map')}
+            />
+          )}
 
-      {activeTab === 'timeline' && (
-        <TimelineQueueView
-          clusters={triageQueue}
-          eventsLog={eventsLog}
-          onSelectCluster={handleSelectCluster}
-          onOpenDroneModal={handleOpenDroneModal}
-          onEvacuateCluster={handleEvacuateCluster}
-          onNavigateMap={() => setActiveTab('map')}
-        />
-      )}
+          {activeTab === 'timeline' && (
+            <TimelineQueueView
+              clusters={triageQueue}
+              eventsLog={eventsLog}
+              onSelectCluster={handleSelectCluster}
+              onOpenDroneModal={handleOpenDroneModal}
+              onEvacuateCluster={handleEvacuateCluster}
+              onNavigateMap={() => setActiveTab('map')}
+            />
+          )}
 
-      {activeTab === 'command' && (
-        <CommandCenterView
-          status={status}
-          triageQueue={triageQueue}
-          eventsLog={eventsLog}
-          onDispatchFleet={handleDispatchFleet}
-          isDispatching={isDispatching}
-        />
-      )}
+          {activeTab === 'command' && (
+            <CommandCenterView
+              status={status}
+              triageQueue={triageQueue}
+              eventsLog={eventsLog}
+              onDispatchFleet={handleDispatchFleet}
+              isDispatching={isDispatching}
+            />
+          )}
+        </Suspense>
 
-      {inspectingClusterId && (
-        <DroneVisionModal
-          key={inspectingClusterId}
-          clusterId={inspectingClusterId}
-          onClose={handleCloseDroneModal}
-        />
-      )}
+        {inspectingClusterId && (
+          <Suspense fallback={null}>
+            <DroneVisionModal
+              key={inspectingClusterId}
+              clusterId={inspectingClusterId}
+              onClose={handleCloseDroneModal}
+            />
+          </Suspense>
+        )}
 
-      {notification && (
-        <div className={`toast-notification toast-${notification.type}`}>
-          {notification.message}
-        </div>
-      )}
-    </DashboardShell>
+        {notification && (
+          <div className={`toast-notification toast-${notification.type}`}>
+            {notification.message}
+          </div>
+        )}
+      </DashboardShell>
+    </Suspense>
   );
 }

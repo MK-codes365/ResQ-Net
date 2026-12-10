@@ -62,14 +62,14 @@ function LandingCounter() {
       <div className="counter-grid">
         {STATS.map((stat, i) => (
           <div key={stat.title} className="counter-item">
-            <h2
+            <p
               className="counter-number"
               ref={(el) => {
                 numberRefs.current[i] = el;
               }}
             >
               0{stat.label}
-            </h2>
+            </p>
             <p className="counter-label">{stat.title}</p>
           </div>
         ))}

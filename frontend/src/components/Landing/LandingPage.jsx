@@ -25,26 +25,28 @@ function LandingPage({ onLaunchDashboard }) {
       {/* Glassmorphic Sticky Navbar */}
       <LandingNavbar onLaunchDashboard={onLaunchDashboard} />
 
-      {/* Main Hero Section */}
-      <LandingHero onLaunchDashboard={onLaunchDashboard} />
+      <main id="main-content">
+        {/* Main Hero Section */}
+        <LandingHero onLaunchDashboard={onLaunchDashboard} />
 
-      {/* Mission & About Section */}
-      <LandingAbout onLaunchDashboard={onLaunchDashboard} />
+        {/* Mission & About Section */}
+        <LandingAbout onLaunchDashboard={onLaunchDashboard} />
 
-      {/* Real-Time Quantitative Benchmark Counter */}
-      <LandingCounter />
+        {/* Real-Time Quantitative Benchmark Counter */}
+        <LandingCounter />
 
-      {/* Core Technical Solutions (4 Pillars) */}
-      <LandingSolutions />
+        {/* Core Technical Solutions (4 Pillars) */}
+        <LandingSolutions />
 
-      {/* Interactive Reconnaissance Video Showcase (Feeds 1 to 5) */}
-      <LandingVideoShowcase onLaunchDashboard={onLaunchDashboard} />
+        {/* Interactive Reconnaissance Video Showcase (Feeds 1 to 5) */}
+        <LandingVideoShowcase onLaunchDashboard={onLaunchDashboard} />
 
-      {/* Hierarchical Pipeline Accordion */}
-      <LandingServices />
+        {/* Hierarchical Pipeline Accordion */}
+        <LandingServices />
 
-      {/* Case Study Showcase (Mahanadi River Basin) */}
-      <LandingPortfolio onLaunchDashboard={onLaunchDashboard} />
+        {/* Case Study Showcase (Mahanadi River Basin) */}
+        <LandingPortfolio onLaunchDashboard={onLaunchDashboard} />
+      </main>
 
       {/* Footer */}
       <LandingFooter onLaunchDashboard={onLaunchDashboard} />

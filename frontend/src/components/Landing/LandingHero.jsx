@@ -25,7 +25,7 @@ function LandingHero({ onLaunchDashboard }) {
         </div>
 
         <div className="hero-actions">
-          <button className="btn-hero-primary" onClick={onLaunchDashboard} id="btn-hero-launch-dash">
+          <button type="button" className="btn-hero-primary" onClick={onLaunchDashboard} id="btn-hero-launch-dash">
             <span>Launch Tactical Command</span>
             <svg
               className="arrow-icon"
@@ -39,7 +39,7 @@ function LandingHero({ onLaunchDashboard }) {
             </svg>
           </button>
 
-          <button className="btn-hero-outline" onClick={scrollToAbout}>
+          <button type="button" className="btn-hero-outline" onClick={scrollToAbout}>
             <span>Explore Architecture</span>
           </button>
         </div>

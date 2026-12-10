@@ -8,10 +8,10 @@ function LandingFooter({ onLaunchDashboard }) {
     <footer className="resq-footer">
       <div className="footer-inner">
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', cursor: 'pointer' }} onClick={scrollToTop}>
-          <img src="/landing/imgs/Logo.svg" alt="ResQ-Net Logo" style={{ height: '28px', width: 'auto' }} />
+          <img src="/landing/imgs/Logo.svg" alt="ResQ-Net Logo" width="28" height="28" style={{ height: '28px', width: '28px' }} />
           <div>
-            <h4 style={{ fontSize: '1.1rem', color: '#fff' }}>ResQ-Net</h4>
-            <p style={{ fontSize: '0.75rem', color: '#777' }}>
+            <h2 style={{ fontSize: '1.1rem', color: '#fff' }}>ResQ-Net</h2>
+            <p style={{ fontSize: '0.78rem', color: '#9ca3af' }}>
               Dual-Modality Disaster Intelligence &amp; Fleet Dispatch
             </p>
           </div>

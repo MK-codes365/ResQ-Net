@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import SmartReconVideo from './SmartReconVideo';
 
 const VIDEO_FEEDS = [
   {
     id: 'vid1',
-    src: '/videos/vid1.mp4',
+    src: '/videos/web/vid1.mp4',
+    poster: '/videos/posters/vid1.webp',
     title: 'Feed 01: Mahanadi Basin Inundation',
     subtitle: 'Macro-scale floodwater surge across rural settlement clusters',
     sensor: 'Sentinel-2 Inundation Corridor',
@@ -11,7 +13,8 @@ const VIDEO_FEEDS = [
   },
   {
     id: 'vid2',
-    src: '/videos/vid2.mp4',
+    src: '/videos/web/vid2.mp4',
+    poster: '/videos/posters/vid2.webp',
     title: 'Feed 02: UAV Low-Altitude Reconnaissance',
     subtitle: 'Autonomous aerial sweep detecting isolated rooftops and civilians',
     sensor: 'Optical 4K RGB Gimbal',
@@ -19,7 +22,8 @@ const VIDEO_FEEDS = [
   },
   {
     id: 'vid3',
-    src: '/videos/vid3.mp4',
+    src: '/videos/web/vid3.mp4',
+    poster: '/videos/posters/vid3.webp',
     title: 'Feed 03: Thermal Night-Vision Inspection',
     subtitle: 'Long-wave infrared (LWIR) target localization through tree cover',
     sensor: 'Thermal LWIR (8-14μm)',
@@ -27,7 +31,8 @@ const VIDEO_FEEDS = [
   },
   {
     id: 'vid4',
-    src: '/videos/vid4.mp4',
+    src: '/videos/web/vid4.mp4',
+    poster: '/videos/posters/vid4.webp',
     title: 'Feed 04: Flood Boundary Semantic Mapping',
     subtitle: 'SegFormer transformer boundary validation & candidate clustering',
     sensor: 'Multi-Spectral GIS Synthesis',
@@ -35,7 +40,8 @@ const VIDEO_FEEDS = [
   },
   {
     id: 'vid5',
-    src: '/videos/vid5.mp4',
+    src: '/videos/web/vid5.mp4',
+    poster: '/videos/posters/vid5.webp',
     title: 'Feed 05: Fleet Sortie & Evacuation Run',
     subtitle: 'Dynamic road impedance routing & amphibious vehicle dispatch',
     sensor: 'Mobile Operations Unit Telemetry',
@@ -60,14 +66,11 @@ function LandingVideoShowcase({ onLaunchDashboard }) {
         <div style={{ maxWidth: '1100px', margin: '0 auto', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '14px', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)' }}>
           {/* Main Video Frame */}
           <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9', background: '#000', overflow: 'hidden' }}>
-            <video
+            <SmartReconVideo
               key={selectedFeed.src}
               src={selectedFeed.src}
-              autoPlay
-              loop
-              muted
-              playsInline
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              poster={selectedFeed.poster}
+              title={selectedFeed.title}
             />
 
             {/* Top Telemetry HUD Overlay */}
@@ -115,6 +118,7 @@ function LandingVideoShowcase({ onLaunchDashboard }) {
               return (
                 <button
                   key={feed.id}
+                  type="button"
                   onClick={() => setSelectedFeed(feed)}
                   style={{
                     padding: '1rem',
@@ -123,13 +127,13 @@ function LandingVideoShowcase({ onLaunchDashboard }) {
                     borderBottom: isSelected ? '2px solid #00d2ff' : '2px solid transparent',
                     cursor: 'pointer',
                     textAlign: 'left',
-                    transition: 'all 0.2s ease',
+                    transition: 'background-color 0.2s ease, border-color 0.2s ease',
                   }}
                 >
-                  <p style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: isSelected ? '#00d2ff' : '#888', fontWeight: 700, letterSpacing: '1px' }}>
+                  <p style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: isSelected ? '#00d2ff' : '#a1a1aa', fontWeight: 700, letterSpacing: '1px' }}>
                     {feed.id.toUpperCase()}
                   </p>
-                  <p style={{ fontSize: '0.825rem', color: isSelected ? '#fff' : '#aaa', marginTop: '0.2rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <p style={{ fontSize: '0.825rem', color: isSelected ? '#fff' : '#cbd5e1', marginTop: '0.2rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {feed.title.split(': ')[1]}
                   </p>
                 </button>

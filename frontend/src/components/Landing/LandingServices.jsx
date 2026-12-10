@@ -45,17 +45,23 @@ function LandingServices() {
             const isOpen = activeIdx === i;
             return (
               <div key={s.num} className={`resq-accordion-item ${isOpen ? 'active' : ''}`}>
-                <div className="resq-accordion-header" onClick={() => toggle(i)}>
+                <button
+                  type="button"
+                  className="resq-accordion-header"
+                  aria-expanded={isOpen}
+                  onClick={() => toggle(i)}
+                  style={{ width: '100%', background: 'none', border: 'none', textAlign: 'left' }}
+                >
                   <div className="resq-acc-title-group">
                     <span className="resq-acc-number">{s.num}</span>
                     <h3 className="resq-acc-title">{s.title}</h3>
                   </div>
-                  <div className="resq-acc-arrow">
+                  <div className="resq-acc-arrow" aria-hidden="true">
                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 256 256">
                       <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm45.66-93.66a8,8,0,0,1,0,11.32l-32,32a8,8,0,0,1-11.32-11.32L148.69,136H88a8,8,0,0,1,0-16h60.69l-18.35-18.34a8,8,0,0,1,11.32-11.32Z" />
                     </svg>
                   </div>
-                </div>
+                </button>
 
                 {isOpen && (
                   <div className="resq-acc-body">

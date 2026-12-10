@@ -2,18 +2,34 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#121212" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ResQ-Net | Disaster Survivor Localization & Rescue Prioritization</title>
-    <meta name="description" content="AI-Powered Disaster Survivor Localization & Rescue Prioritization utilizing Dual-Modality Remote Sensing, Dynamic Road Impedance Routing, and TOPSIS Triage Intelligence." />
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <title>ResQ-Net | Disaster Survivor Localization &amp; Rescue Prioritization</title>
+    <meta name="description" content="AI-Powered Disaster Survivor Localization &amp; Rescue Prioritization utilizing Dual-Modality Remote Sensing, Dynamic Road Impedance Routing, and TOPSIS Triage Intelligence." />
+
+    <!-- Preload critical LCP hero image and above-the-fold local typography -->
+    <link rel="preload" as="image" href="/landing/imgs/hero-img.webp" fetchpriority="high" />
+    <link rel="preload" as="font" type="font/woff2" href="/landing/fonts/NeutralFaceBold.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/landing/fonts/Manrope-Regular.woff2" crossorigin />
+
+    <!-- Asynchronous Dashboard fonts (never render-block Landing First Paint) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;800&family=Sora:wght@400;600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;800&family=Sora:wght@400;600;700&display=swap"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

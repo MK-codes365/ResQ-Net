@@ -1,4 +1,5 @@
 import React from 'react';
+import SmartReconVideo from './SmartReconVideo';
 
 function LandingAbout({ onLaunchDashboard }) {
   return (
@@ -17,13 +18,10 @@ function LandingAbout({ onLaunchDashboard }) {
               <span className="live-dot" />
               <span>LIVE RECON DRONE FEED</span>
             </div>
-            <video
-              src="/videos/vid2.mp4"
-              autoPlay
-              loop
-              muted
-              playsInline
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            <SmartReconVideo
+              src="/videos/web/vid2.mp4"
+              poster="/videos/posters/vid2.webp"
+              title="Live aerial UAV disaster flood reconnaissance feed"
             />
           </div>
 

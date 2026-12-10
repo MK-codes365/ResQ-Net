@@ -1,4 +1,5 @@
 import React from 'react';
+import SmartReconVideo from './SmartReconVideo';
 
 const TECH_BADGES = [
   'PyTorch 2.1',
@@ -28,13 +29,10 @@ function LandingPortfolio({ onLaunchDashboard }) {
               <span className="live-dot" style={{ background: '#00d2ff' }} />
               <span>THEATER DISPATCH SORTIE</span>
             </div>
-            <video
-              src="/videos/vid5.mp4"
-              autoPlay
-              loop
-              muted
-              playsInline
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', minHeight: '320px' }}
+            <SmartReconVideo
+              src="/videos/web/vid5.mp4"
+              poster="/videos/posters/vid5.webp"
+              title="Mahanadi Delta theater dispatch sortie telemetry"
             />
           </div>
 

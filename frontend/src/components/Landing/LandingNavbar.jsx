@@ -5,10 +5,10 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 function LandingNavbar({ onLaunchDashboard }) {
   return (
     <nav className="resq-navbar">
-      <div className="resq-brand" onClick={scrollToTop}>
-        <img src="/landing/imgs/Logo.svg" alt="ResQ-Net Logo" className="resq-brand-logo" />
+      <button type="button" className="resq-brand" onClick={scrollToTop} style={{ background: 'none', border: 'none', padding: 0 }}>
+        <img src="/landing/imgs/Logo.svg" alt="ResQ-Net Logo" width="36" height="36" className="resq-brand-logo" />
         <span className="resq-brand-text">ResQ-Net</span>
-      </div>
+      </button>
 
       <ul className="resq-nav-links">
         <li className="resq-nav-item active">
@@ -28,7 +28,7 @@ function LandingNavbar({ onLaunchDashboard }) {
         </li>
       </ul>
 
-      <button className="resq-cta-btn" onClick={onLaunchDashboard} id="btn-navbar-launch-dash">
+      <button type="button" className="resq-cta-btn" onClick={onLaunchDashboard} id="btn-navbar-launch-dash">
         <span>Launch Dashboard</span>
         <svg
           className="arrow-icon"

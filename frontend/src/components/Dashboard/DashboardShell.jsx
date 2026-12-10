@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import '../../styles/dashboard.css';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Bell,

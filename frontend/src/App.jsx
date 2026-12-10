@@ -1,157 +1,269 @@
-import React, { useEffect, useState, useCallback } from "react";
-import LandingPage from "./components/LandingPage";
-import HeaderHUD from "./components/HeaderHUD";
-import SimulationControls from "./components/SimulationControls";
-import TacticalMap from "./components/TacticalMap";
-import TriageTable from "./components/TriageTable";
-import DroneVisionModal from "./components/DroneVisionModal";
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import LandingPage from './components/Landing/LandingPage';
+import DashboardShell from './components/Dashboard/DashboardShell';
+import DashboardOverview from './components/Dashboard/DashboardOverview';
+import EmergencyMapView from './components/Dashboard/EmergencyMapView';
+import CommandCenterView from './components/Dashboard/CommandCenterView';
+import PredictionsView from './components/Dashboard/PredictionsView';
+import TimelineQueueView from './components/Dashboard/TimelineQueueView';
+import FleetDepotsView from './components/Dashboard/FleetDepotsView';
+import DroneVisionModal from './components/DroneVisionModal';
 
 import {
-  fetchMissionStatus,
-  fetchTriageQueue,
-  fetchRoadNetwork,
-  fetchFloodZonesGeoJSON,
-  simulateWaterRise,
   dispatchFleet,
   evacuateCluster,
+  fetchFloodZonesGeoJSON,
+  fetchMissionStatus,
+  fetchRoadNetwork,
+  fetchTriageQueue,
   runDualModalityDetection,
-} from "./services/api";
+  simulateWaterRise,
+} from './services/api';
+
+function makeEvent(type, title, detail) {
+  return {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    time: new Date().toLocaleTimeString('en-GB'),
+    type,
+    title,
+    detail,
+  };
+}
 
 export default function App() {
-  // Navigation mode: 'landing' or 'dashboard'
-  const [viewMode, setViewMode] = useState(() => {
-    return window.location.hash === "#dashboard" ? "dashboard" : "landing";
-  });
+  const [viewMode, setViewMode] = useState(() =>
+    window.location.hash === '#dashboard' ? 'dashboard' : 'landing'
+  );
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const [status, setStatus] = useState(null);
   const [triageQueue, setTriageQueue] = useState([]);
   const [roadGeoJSON, setRoadGeoJSON] = useState(null);
   const [floodGeoJSON, setFloodGeoJSON] = useState(null);
   const [missions, setMissions] = useState([]);
-  const [selectedVehicle, setSelectedVehicle] = useState("high_clearance_4x4");
+  const [eventsLog, setEventsLog] = useState([]);
+  const [selectedVehicle, setSelectedVehicle] = useState('high_clearance_4x4');
   const [selectedClusterId, setSelectedClusterId] = useState(null);
   const [inspectingClusterId, setInspectingClusterId] = useState(null);
 
-  const [_loading, setLoading] = useState(true);
   const [isDetecting, setIsDetecting] = useState(false);
   const [isDispatching, setIsDispatching] = useState(false);
   const [notification, setNotification] = useState(null);
 
-  // Sync hash with viewMode
-  const switchView = (mode) => {
-    setViewMode(mode);
-    window.location.hash = mode === "dashboard" ? "#dashboard" : "#landing";
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const selectedVehicleRef = useRef(selectedVehicle);
+  const hasLoadedRef = useRef(false);
+  const hasSeededLogRef = useRef(false);
+  const toastTimerRef = useRef(null);
 
-  // Show transient toast alert
-  const showToast = (message, type = "info") => {
-    setNotification({ message, type });
-    setTimeout(() => setNotification(null), 4500);
-  };
-
-  // Load mission data from FastAPI backend
-  const loadMissionData = useCallback(async (vehicle = selectedVehicle) => {
-    try {
-      const [statusRes, queueRes, roadRes, floodRes] = await Promise.all([
-        fetchMissionStatus(),
-        fetchTriageQueue(),
-        fetchRoadNetwork(vehicle),
-        fetchFloodZonesGeoJSON(),
-      ]);
-      setStatus(statusRes);
-      setTriageQueue(queueRes);
-      setRoadGeoJSON(roadRes);
-      setFloodGeoJSON(floodRes);
-      setLoading(false);
-    } catch (err) {
-      console.warn("FastAPI backend connection error:", err);
-      // Fallback graceful offline mode notification
-      showToast("Offline mode / Backend connecting on http://localhost:8000...", "info");
-      setLoading(false);
-    }
+  useEffect(() => {
+    selectedVehicleRef.current = selectedVehicle;
   }, [selectedVehicle]);
 
   useEffect(() => {
-    loadMissionData();
-  }, [loadMissionData]);
+    const onHashChange = () => {
+      setViewMode(window.location.hash === '#dashboard' ? 'dashboard' : 'landing');
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
-  // Handle vehicle clearance switch
-  const handleVehicleChange = async (vehicleType) => {
-    setSelectedVehicle(vehicleType);
-    try {
-      const newRoads = await fetchRoadNetwork(vehicleType);
-      setRoadGeoJSON(newRoads);
-      showToast(`Road traversability impedance updated for ${vehicleType}.`);
-    } catch {
-      showToast("Error updating vehicle road impedance", "error");
+  const showToast = useCallback((message, type = 'info') => {
+    setNotification({ message, type });
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setNotification(null), 4200);
+  }, []);
+
+  const switchView = useCallback((mode) => {
+    setViewMode(mode);
+    window.location.hash = mode === 'dashboard' ? '#dashboard' : '#landing';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleLaunchDashboard = useCallback(() => switchView('dashboard'), [switchView]);
+  const handleReturnHome = useCallback(() => switchView('landing'), [switchView]);
+  const handleSelectCluster = useCallback((id) => setSelectedClusterId(id), []);
+  const handleOpenDroneModal = useCallback((id) => setInspectingClusterId(id), []);
+  const handleCloseDroneModal = useCallback(() => setInspectingClusterId(null), []);
+
+  const loadMissionData = useCallback(
+    async (vehicle = selectedVehicleRef.current) => {
+      try {
+        const [statusRes, queueRes, roadRes, floodRes] = await Promise.all([
+          fetchMissionStatus(),
+          fetchTriageQueue(),
+          fetchRoadNetwork(vehicle),
+          fetchFloodZonesGeoJSON(),
+        ]);
+        setStatus(statusRes);
+        setTriageQueue(queueRes);
+        setRoadGeoJSON(roadRes);
+        setFloodGeoJSON(floodRes);
+
+        if (!hasSeededLogRef.current) {
+          hasSeededLogRef.current = true;
+          const pt = statusRes?.pipeline_telemetry || {};
+          const top = statusRes?.top_priority_target;
+          const initialEvents = [
+            makeEvent(
+              'UPDATE',
+              `AI Vision Initialized: ${pt.validated_sectors || 0} sectors · ${pt.uav_detections || 0} YOLO11s detections`,
+              `Localized ${pt.localized_clusters || 0} survivor clusters across ${pt.osm_road_segments || 0} OpenStreetMap road edges.`
+            ),
+          ];
+          if (top) {
+            initialEvents.unshift(
+              makeEvent(
+                'CRITICAL',
+                `Priority Target #1: ${top.name} (Score ${top.urgency_score})`,
+                `${top.stranded_count} stranded persons at +${top.water_depth_meters}m SRTM flood depth.`
+              )
+            );
+          }
+          setEventsLog(initialEvents);
+        }
+      } catch (err) {
+        console.warn('FastAPI backend connection error:', err);
+        showToast('Connecting to ResQ-Net backend on http://localhost:8000...', 'info');
+      }
+    },
+    [showToast]
+  );
+
+  useEffect(() => {
+    if (viewMode === 'dashboard' && !hasLoadedRef.current) {
+      hasLoadedRef.current = true;
+      void loadMissionData(selectedVehicleRef.current);
     }
-  };
+  }, [viewMode, loadMissionData]);
 
-  // Simulate water level rise
-  const handleSimulateWaterRise = async (waterLevelRiseM) => {
-    try {
-      showToast(`Simulating flood crest change: water level +${waterLevelRiseM.toFixed(1)}m...`);
-      await simulateWaterRise(waterLevelRiseM);
-      await loadMissionData(selectedVehicle);
-      showToast(`Water level updated. TOPSIS triage re-calculated.`, "success");
-    } catch (err) {
-      showToast(`Simulation failed: ${err.message}`, "error");
-    }
-  };
+  const handleVehicleChange = useCallback(
+    async (vehicleType) => {
+      setSelectedVehicle(vehicleType);
+      try {
+        const newRoads = await fetchRoadNetwork(vehicleType);
+        setRoadGeoJSON(newRoads);
+        setEventsLog((prev) =>
+          [
+            makeEvent('UPDATE', `Road graph pruned for ${vehicleType}`, 'Recalculated traversable corridors.'),
+            ...prev,
+          ].slice(0, 30)
+        );
+        showToast(`Road impedance updated for ${vehicleType}.`);
+      } catch {
+        showToast('Error updating vehicle road impedance', 'error');
+      }
+    },
+    [showToast]
+  );
 
-  // Solve and dispatch fleet
-  const handleDispatchFleet = async () => {
+  const handleSimulateWaterRise = useCallback(
+    async (waterLevelRiseM) => {
+      try {
+        showToast(`Simulating crest delta +${Number(waterLevelRiseM).toFixed(1)}m...`);
+        await simulateWaterRise(waterLevelRiseM);
+        await loadMissionData(selectedVehicleRef.current);
+        setEventsLog((prev) =>
+          [
+            makeEvent(
+              'INCOMING',
+              `Flood crest adjusted to +${Number(waterLevelRiseM).toFixed(2)}m`,
+              'Re-evaluated SRTM surface depth, road edges, and TOPSIS triage ranks.'
+            ),
+            ...prev,
+          ].slice(0, 30)
+        );
+        showToast('Water level updated. TOPSIS triage recalculated.', 'success');
+      } catch (err) {
+        showToast(`Simulation failed: ${err.message}`, 'error');
+      }
+    },
+    [loadMissionData, showToast]
+  );
+
+  const handleDispatchFleet = useCallback(async () => {
     setIsDispatching(true);
     try {
-      showToast("Solving Multi-Depot Capacitated Vehicle Routing Problem (CVRPTW)...");
+      showToast('Solving Multi-Depot CVRPTW fleet dispatch...');
       const res = await dispatchFleet(4);
-      setMissions(res.missions);
-      await loadMissionData(selectedVehicle);
-      showToast(`Successfully dispatched ${res.missions_count} rescue sorties!`, "success");
+      setMissions(res.missions || []);
+      await loadMissionData(selectedVehicleRef.current);
+      setEventsLog((prev) =>
+        [
+          makeEvent(
+            'DISPATCH',
+            `Dispatched ${res.missions_count} multi-depot rescue sorties`,
+            'Dynamic A* paths assigned across Amphibious Boats, 4x4 Trucks, and NDRF Transporters.'
+          ),
+          ...prev,
+        ].slice(0, 30)
+      );
+      showToast(`Dispatched ${res.missions_count} rescue sorties.`, 'success');
     } catch (err) {
-      showToast(`Dispatch solver failed: ${err.message}`, "error");
+      showToast(`Dispatch solver failed: ${err.message}`, 'error');
     } finally {
       setIsDispatching(false);
     }
-  };
+  }, [loadMissionData, showToast]);
 
-  // Execute evacuation of a cluster
-  const handleEvacuateCluster = async (clusterId) => {
-    try {
-      const res = await evacuateCluster(clusterId);
-      showToast(`Cluster evacuated! Total rescued: ${res.total_evacuated_so_far}`, "success");
-      await loadMissionData(selectedVehicle);
-    } catch (err) {
-      showToast(`Evacuation failed: ${err.message}`, "error");
-    }
-  };
+  const handleEvacuateCluster = useCallback(
+    async (clusterId) => {
+      try {
+        const res = await evacuateCluster(clusterId);
+        setEventsLog((prev) =>
+          [
+            makeEvent(
+              'UPDATE',
+              `Cluster ${clusterId} evacuated (+${res.evacuated_now} rescued)`,
+              `Cumulative total rescued: ${res.total_evacuated_so_far}.`
+            ),
+            ...prev,
+          ].slice(0, 30)
+        );
+        showToast(`Evacuated! Total rescued: ${res.total_evacuated_so_far}`, 'success');
+        await loadMissionData(selectedVehicleRef.current);
+      } catch (err) {
+        showToast(`Evacuation failed: ${err.message}`, 'error');
+      }
+    },
+    [loadMissionData, showToast]
+  );
 
-  // Trigger full dual-modality vision cycle
-  const handleTriggerDetection = async () => {
+  const handleTriggerDetection = useCallback(async () => {
     setIsDetecting(true);
-    showToast("Executing SegFormer + VarifocalNet dual-modality detection cycle...");
+    showToast('Running SegFormer-B3 + FloodSigLIP + YOLO11s pipeline...');
     try {
       const res = await runDualModalityDetection();
-      showToast(
-        `Detection complete! Found ${res.summary.total_survivor_clusters} clusters with ${res.summary.critical_p1_count} critical P1 alerts.`,
-        "success"
+      const s = res.summary || {};
+      setEventsLog((prev) =>
+        [
+          makeEvent(
+            'INCOMING',
+            `AI Scan: ${s.validated_flood_sectors ?? 0} sectors · ${s.uav_victim_detections ?? 0} YOLO11s detections`,
+            `Updated ${s.localized_clusters ?? 0} Kalman-smoothed clusters and TOPSIS rankings.`
+          ),
+          ...prev,
+        ].slice(0, 30)
       );
-      await loadMissionData(selectedVehicle);
+      showToast(
+        `Scan complete: ${s.validated_flood_sectors ?? 0} sectors, ${s.uav_victim_detections ?? 0} detections, ${s.localized_clusters ?? 0} clusters.`,
+        'success'
+      );
+      await loadMissionData(selectedVehicleRef.current);
     } catch (err) {
-      showToast(`Detection cycle failed: ${err.message}`, "error");
+      showToast(`Detection cycle failed: ${err.message}`, 'error');
     } finally {
       setIsDetecting(false);
     }
-  };
+  }, [loadMissionData, showToast]);
 
-  // Render Landing Page if in 'landing' view mode
-  if (viewMode === "landing") {
+  if (viewMode === 'landing') {
     return (
       <div className="landing-page-root">
-        <LandingPage onLaunchDashboard={() => switchView("dashboard")} />
-
-        {/* Floating Transient Toast */}
+        <LandingPage onLaunchDashboard={handleLaunchDashboard} />
         {notification && (
           <div className={`toast-notification toast-${notification.type}`}>
             {notification.message}
@@ -161,68 +273,124 @@ export default function App() {
     );
   }
 
-  // Otherwise, render full Tactical C2 Dashboard
   return (
-    <div className="app-container tactical-c2-dashboard">
-      {/* Top Telemetry Header HUD with Return Home Action */}
-      <HeaderHUD
-        status={status}
-        onTriggerDetection={handleTriggerDetection}
-        isDetecting={isDetecting}
-        onReturnHome={() => switchView("landing")}
-      />
-
-      {/* Main Dashboard Grid Screen */}
-      <div className="dashboard-grid">
-        {/* Left Control Surface: Hydrodynamic Breach & Fleet Gating */}
-        <SimulationControls
+    <DashboardShell
+      activeTab={activeTab}
+      onSelectTab={setActiveTab}
+      status={status}
+      triageQueue={triageQueue}
+      eventsLog={eventsLog}
+      searchQuery={searchQuery}
+      onSearchChange={setSearchQuery}
+      onTriggerDetection={handleTriggerDetection}
+      isDetecting={isDetecting}
+      onReturnHome={handleReturnHome}
+    >
+      {activeTab === 'dashboard' && (
+        <DashboardOverview
           status={status}
+          triageQueue={triageQueue}
+          roadGeoJSON={roadGeoJSON}
+          missions={missions}
+          searchQuery={searchQuery}
+          onNavigateTab={setActiveTab}
+          onSelectCluster={handleSelectCluster}
+          onOpenDroneModal={handleOpenDroneModal}
+          onEvacuateCluster={handleEvacuateCluster}
+          onDispatchFleet={handleDispatchFleet}
+        />
+      )}
+
+      {activeTab === 'map' && (
+        <EmergencyMapView
+          status={status}
+          triageQueue={triageQueue}
+          roadGeoJSON={roadGeoJSON}
+          floodGeoJSON={floodGeoJSON}
+          depots={status?.depots || []}
+          missions={missions}
           selectedVehicle={selectedVehicle}
           onVehicleChange={handleVehicleChange}
           onSimulateWaterRise={handleSimulateWaterRise}
           onDispatchFleet={handleDispatchFleet}
           isDispatching={isDispatching}
-          onSelectCluster={(id) => setSelectedClusterId(id)}
-        />
-
-        {/* Right Tactical Map Deck & Triage Priority Dock */}
-        <div style={{ position: "relative", height: "100%", width: "100%", overflow: "hidden" }}>
-          <TacticalMap
-            roadGeoJSON={roadGeoJSON}
-            floodGeoJSON={floodGeoJSON}
-            clusters={triageQueue}
-            depots={status?.depots}
-            missions={missions}
-            selectedClusterId={selectedClusterId}
-            onSelectCluster={(id) => setSelectedClusterId(id)}
-            onOpenDroneModal={(id) => setInspectingClusterId(id)}
-            onEvacuateCluster={handleEvacuateCluster}
-          />
-
-          {/* Bottom Dock: Full TOPSIS Ranked Queue */}
-          <TriageTable
-            clusters={triageQueue}
-            onSelectCluster={(id) => setSelectedClusterId(id)}
-            onOpenDroneModal={(id) => setInspectingClusterId(id)}
-            onEvacuateCluster={handleEvacuateCluster}
-          />
-        </div>
-      </div>
-
-      {/* UAV Drone Vision Inspection Modal */}
-      {inspectingClusterId && (
-        <DroneVisionModal
-          clusterId={inspectingClusterId}
-          onClose={() => setInspectingClusterId(null)}
+          selectedClusterId={selectedClusterId}
+          onSelectCluster={handleSelectCluster}
+          onOpenDroneModal={handleOpenDroneModal}
+          onEvacuateCluster={handleEvacuateCluster}
         />
       )}
 
-      {/* Floating Tactical Toast Notification */}
+      {activeTab === 'triage' && (
+        <TimelineQueueView
+          clusters={triageQueue}
+          eventsLog={eventsLog}
+          onSelectCluster={handleSelectCluster}
+          onOpenDroneModal={handleOpenDroneModal}
+          onEvacuateCluster={handleEvacuateCluster}
+          onNavigateMap={() => setActiveTab('map')}
+        />
+      )}
+
+      {activeTab === 'prediction' && (
+        <PredictionsView
+          status={status}
+          triageQueue={triageQueue}
+          roadGeoJSON={roadGeoJSON}
+          floodGeoJSON={floodGeoJSON}
+          onSimulateWaterRise={handleSimulateWaterRise}
+        />
+      )}
+
+      {activeTab === 'fleet' && (
+        <FleetDepotsView
+          status={status}
+          depots={status?.depots || []}
+          missions={missions}
+          selectedVehicle={selectedVehicle}
+          onVehicleChange={(v) => {
+            handleVehicleChange(v);
+          }}
+          onDispatchFleet={handleDispatchFleet}
+          isDispatching={isDispatching}
+          onNavigateMap={() => setActiveTab('map')}
+        />
+      )}
+
+      {activeTab === 'timeline' && (
+        <TimelineQueueView
+          clusters={triageQueue}
+          eventsLog={eventsLog}
+          onSelectCluster={handleSelectCluster}
+          onOpenDroneModal={handleOpenDroneModal}
+          onEvacuateCluster={handleEvacuateCluster}
+          onNavigateMap={() => setActiveTab('map')}
+        />
+      )}
+
+      {activeTab === 'command' && (
+        <CommandCenterView
+          status={status}
+          triageQueue={triageQueue}
+          eventsLog={eventsLog}
+          onDispatchFleet={handleDispatchFleet}
+          isDispatching={isDispatching}
+        />
+      )}
+
+      {inspectingClusterId && (
+        <DroneVisionModal
+          key={inspectingClusterId}
+          clusterId={inspectingClusterId}
+          onClose={handleCloseDroneModal}
+        />
+      )}
+
       {notification && (
         <div className={`toast-notification toast-${notification.type}`}>
           {notification.message}
         </div>
       )}
-    </div>
+    </DashboardShell>
   );
 }

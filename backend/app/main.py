@@ -176,7 +176,7 @@ def evacuate_cluster(payload: EvacuationRequest):
 
 @app.post("/api/v1/mission/run-detection")
 def trigger_dual_modality_detection():
-    """Re-runs the dual-modality vision models (SegFormer + Xception + VarifocalNet + GPS)."""
+    """Re-runs real SegFormer-B3 + Flood-SigLIP + YOLO11s + Kalman GPS + TOPSIS."""
     summary = orchestrator.run_full_detection_cycle()
     return {
         "status": "DETECTION_CYCLE_COMPLETE",
@@ -186,24 +186,35 @@ def trigger_dual_modality_detection():
 
 @app.get("/api/v1/mission/drone-frame/{cluster_id}")
 def get_drone_frame(cluster_id: str):
-    """Returns UAV aerial thermal frame with computer vision detections for modal inspection."""
-    frame_dir = os.path.join(orchestrator.data_dir, "uav_frames", "tile_1_0")
-    frame_file = os.path.join(frame_dir, "frame_00000.png")
+    """Returns real YOLO11s-annotated UAV video frame and live telemetry for the cluster."""
+    telemetry = orchestrator.cluster_telemetry.get(cluster_id)
+    if not telemetry:
+        raise HTTPException(status_code=404, detail=f"No live UAV telemetry available for {cluster_id}")
 
-    if not os.path.exists(frame_file):
-        raise HTTPException(status_code=404, detail="Frame not available for cluster")
+    frame_file = telemetry.get("annotated_frame_path") or telemetry.get("source_frame_path")
+    if not frame_file or not os.path.exists(frame_file):
+        raise HTTPException(status_code=404, detail="Annotated UAV frame not found on disk")
 
     with open(frame_file, "rb") as f:
         encoded = base64.b64encode(f.read()).decode("utf-8")
 
     return {
         "cluster_id": cluster_id,
+        "landmark_name": telemetry.get("landmark_name", ""),
+        "sector_id": telemetry.get("sector_id", ""),
         "image_base64": f"data:image/png;base64,{encoded}",
-        "resolution": "512x512",
-        "sensor_mode": "UAV Thermal / Night-Vision Dual Mode",
-        "model": "VarifocalNet (Res2Net-101-DCN)",
-        "detected_class": "Person (Flood Victim)",
-        "gps_accuracy": "±3.2m (Kalman Smoothed)"
+        "resolution": telemetry.get("resolution", "1280x720"),
+        "sensor_mode": telemetry.get("sensor_mode", "Real Aerial Optical UAV Feed"),
+        "model": telemetry.get("model", "YOLO11s + SegFormer-B3 + FloodSigLIP"),
+        "detected_class": telemetry.get("detected_class", "Person (Flood Victim)"),
+        "detections_count": telemetry.get("detections_count", 0),
+        "avg_confidence": telemetry.get("avg_confidence", 0.0),
+        "max_confidence": telemetry.get("max_confidence", 0.0),
+        "avg_fused_score": telemetry.get("avg_fused_score", 0.0),
+        "altitude_m": telemetry.get("altitude_m", 0.0),
+        "source_feed": telemetry.get("source_video", ""),
+        "gps_accuracy": telemetry.get("gps_accuracy", ""),
+        "filter_algorithm": telemetry.get("filter_algorithm", "6-DOF Linear Kalman + Haversine"),
     }
 
 

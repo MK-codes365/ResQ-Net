@@ -2,7 +2,7 @@
 
 **Authors:** Mukut Kumar, Kapil, Shivam Kumar  
 **Faculty Supervisor:** Dr. Sanjeet Kumar  
-**Department:** Department of Information Technology, B.Tech Final Year Capstone Project  
+**Department:** Department of Information Technology  
 **Author Email:** mukutkumar842@gmail.com  
 **Format:** IEEE Two-Column Conference Paper Format  
 
@@ -218,7 +218,7 @@ In this paper, we introduced **ResQ-Net**, a comprehensive framework uniting dua
 Future extensions will explore the integration of onboard Edge TPU accelerators directly onto micro-UAV airframes and acoustic sensor arrays for detecting trapped individuals concealed beneath collapsed building debris.
 
 ## ACKNOWLEDGMENT
-The authors express sincere gratitude to **Dr. Sanjeet Kumar**, faculty supervisor in the **Department of Information Technology**, for invaluable mentorship, algorithmic direction, and technical guidance during the design, development, and evaluation of this B.Tech capstone project.
+The authors express sincere gratitude to **Dr. Sanjeet Kumar**, faculty supervisor in the **Department of Information Technology**, for invaluable mentorship, algorithmic direction, and technical guidance during the design, development, and evaluation of this research project.
 
 ---
 

@@ -1,8 +1,8 @@
 # ResQ-Net: AI-Powered Disaster Survivor Localization & Rescue Prioritization
 
-> **B.Tech Capstone Project — Department of Information Technology**  
-> **Faculty Project Supervisor:** Dr. Sanjeet Kumar  
-> **Project Team Members:** Mukut Kumar, Kapil, Shivam Kumar  
+> **AI-Powered Disaster Intelligence & Dynamic Fleet Dispatch Platform**  
+> **Project Team:** Mukut Kumar, Kapil, Shivam Kumar  
+> **Academic Supervision:** Dr. Sanjeet Kumar (Department of Information Technology)  
 
 ---
 

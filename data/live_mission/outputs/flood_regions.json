@@ -1,1 +1,59 @@
-[]
+[
+  {
+    "tile_id": "tile_0_1",
+    "bbox": [
+      85.869140625,
+      20.46818922264095,
+      85.89111328125,
+      20.48877328710983
+    ],
+    "centroid": [
+      85.880126953125,
+      20.47848125487539
+    ],
+    "flood_coverage": 9.69,
+    "infra_coverage": 16.48,
+    "infra_overlap": true,
+    "validation_score": 0.884,
+    "validated": true,
+    "deploy_uav": true
+  },
+  {
+    "tile_id": "tile_1_0",
+    "bbox": [
+      85.84716796875,
+      20.44760239759416,
+      85.869140625,
+      20.46818922264095
+    ],
+    "centroid": [
+      85.858154296875,
+      20.457895810117556
+    ],
+    "flood_coverage": 64.43,
+    "infra_coverage": 0.0,
+    "infra_overlap": false,
+    "validation_score": 0.8415,
+    "validated": true,
+    "deploy_uav": true
+  },
+  {
+    "tile_id": "tile_1_1",
+    "bbox": [
+      85.869140625,
+      20.44760239759416,
+      85.89111328125,
+      20.46818922264095
+    ],
+    "centroid": [
+      85.880126953125,
+      20.457895810117556
+    ],
+    "flood_coverage": 17.61,
+    "infra_coverage": 0.0,
+    "infra_overlap": false,
+    "validation_score": 0.7938,
+    "validated": true,
+    "deploy_uav": true
+  }
+]

@@ -30,7 +30,7 @@ class DynamicRoadNetworkEngine:
         Returns aggregate road network health telemetry.
         """
         self.current_water_rise_m = water_rise_meters
-        base_river_level = 16.0
+        base_river_level = getattr(self.zone, "base_river_level_m", 25.0)
         current_flood_crest = base_river_level + water_rise_meters
 
         total_edges = 0

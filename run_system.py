@@ -11,7 +11,7 @@ def main():
     root_dir = os.path.dirname(os.path.abspath(__file__))
     print("=" * 70)
     print("  ResQ-Net: AI-Powered Disaster Survivor Localization & Rescue Prioritization")
-    print("  B.Tech Final Year Capstone Project System")
+    print("  Dual-Modality Remote Sensing & Hydrodynamic Fleet Dispatch")
     print("=" * 70)
 
     # 1. Start FastAPI backend

@@ -1,0 +1,32 @@
+[
+  {
+    "frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_1_0\\frame_00000.png",
+    "source_video": "vid4.mp4",
+    "source_frame_idx": 50,
+    "waypoint": {
+      "x": 85.85540771484375,
+      "y": 20.455837127612877,
+      "altitude": 65.0
+    }
+  },
+  {
+    "frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_1_0\\frame_00001.png",
+    "source_video": "vid4.mp4",
+    "source_frame_idx": 75,
+    "waypoint": {
+      "x": 85.858154296875,
+      "y": 20.459954492622234,
+      "altitude": 70.0
+    }
+  },
+  {
+    "frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_1_0\\frame_00002.png",
+    "source_video": "vid4.mp4",
+    "source_frame_idx": 80,
+    "waypoint": {
+      "x": 85.86090087890625,
+      "y": 20.455837127612877,
+      "altitude": 75.0
+    }
+  }
+]

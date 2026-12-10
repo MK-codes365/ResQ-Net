@@ -1,0 +1,782 @@
+[
+  {
+    "bbox": [
+      1426.796630859375,
+      539.413330078125,
+      1458.9400634765625,
+      634.535400390625
+    ],
+    "confidence": 0.6725717782974243,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 0,
+    "waypoint": {
+      "x": 85.8777345,
+      "y": 20.4697126,
+      "altitude": 65.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00000.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_000_annotated.png",
+    "source_video": "vid3.mp4 (frame 150)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      533.7503662109375,
+      561.6749267578125,
+      577.6861572265625,
+      652.291259765625
+    ],
+    "confidence": 0.6493704319000244,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 0,
+    "waypoint": {
+      "x": 85.8777345,
+      "y": 20.4697126,
+      "altitude": 65.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00000.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_000_annotated.png",
+    "source_video": "vid3.mp4 (frame 150)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      865.0497436523438,
+      558.3858032226562,
+      896.6229858398438,
+      643.5249633789062
+    ],
+    "confidence": 0.6233643889427185,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 0,
+    "waypoint": {
+      "x": 85.8777345,
+      "y": 20.4697126,
+      "altitude": 65.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00000.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_000_annotated.png",
+    "source_video": "vid3.mp4 (frame 150)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      679.5584106445312,
+      556.24169921875,
+      709.7020263671875,
+      631.1956787109375
+    ],
+    "confidence": 0.5909139513969421,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 0,
+    "waypoint": {
+      "x": 85.8777345,
+      "y": 20.4697126,
+      "altitude": 65.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00000.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_000_annotated.png",
+    "source_video": "vid3.mp4 (frame 150)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      1401.875732421875,
+      539.0940551757812,
+      1437.647216796875,
+      629.6058349609375
+    ],
+    "confidence": 0.7562315464019775,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 1,
+    "waypoint": {
+      "x": 85.8841255,
+      "y": 20.4681966,
+      "altitude": 70.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00001.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_001_annotated.png",
+    "source_video": "vid3.mp4 (frame 200)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      1361.789794921875,
+      535.5004272460938,
+      1400.937744140625,
+      670.3538818359375
+    ],
+    "confidence": 0.6694695949554443,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 1,
+    "waypoint": {
+      "x": 85.8841255,
+      "y": 20.4681966,
+      "altitude": 70.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00001.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_001_annotated.png",
+    "source_video": "vid3.mp4 (frame 200)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      420.0849914550781,
+      553.6704711914062,
+      464.45062255859375,
+      664.8547973632812
+    ],
+    "confidence": 0.6528465151786804,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 1,
+    "waypoint": {
+      "x": 85.8841255,
+      "y": 20.4681966,
+      "altitude": 70.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00001.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_001_annotated.png",
+    "source_video": "vid3.mp4 (frame 200)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      560.1054077148438,
+      543.3837280273438,
+      597.8430786132812,
+      634.6885986328125
+    ],
+    "confidence": 0.6476980447769165,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 1,
+    "waypoint": {
+      "x": 85.8841255,
+      "y": 20.4681966,
+      "altitude": 70.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00001.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_001_annotated.png",
+    "source_video": "vid3.mp4 (frame 200)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      370.59716796875,
+      529.0369873046875,
+      408.25958251953125,
+      639.3703002929688
+    ],
+    "confidence": 0.5985772609710693,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 1,
+    "waypoint": {
+      "x": 85.8841255,
+      "y": 20.4681966,
+      "altitude": 70.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00001.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_001_annotated.png",
+    "source_video": "vid3.mp4 (frame 200)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      1450.5904541015625,
+      494.6933288574219,
+      1482.3009033203125,
+      612.3016967773438
+    ],
+    "confidence": 0.4408426582813263,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 1,
+    "waypoint": {
+      "x": 85.8841255,
+      "y": 20.4681966,
+      "altitude": 70.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00001.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_001_annotated.png",
+    "source_video": "vid3.mp4 (frame 200)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      832.05615234375,
+      548.6722412109375,
+      862.0164184570312,
+      648.7591552734375
+    ],
+    "confidence": 0.41047680377960205,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 1,
+    "waypoint": {
+      "x": 85.8841255,
+      "y": 20.4681966,
+      "altitude": 70.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00001.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_001_annotated.png",
+    "source_video": "vid3.mp4 (frame 200)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      787.9563598632812,
+      536.7097778320312,
+      835.0628051757812,
+      674.4772338867188
+    ],
+    "confidence": 0.8278211951255798,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 2,
+    "waypoint": {
+      "x": 85.8711606,
+      "y": 20.4759083,
+      "altitude": 75.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00002.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_002_annotated.png",
+    "source_video": "vid3.mp4 (frame 300)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      1421.032958984375,
+      471.5320129394531,
+      1462.1785888671875,
+      617.1724243164062
+    ],
+    "confidence": 0.7484989762306213,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 2,
+    "waypoint": {
+      "x": 85.8711606,
+      "y": 20.4759083,
+      "altitude": 75.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00002.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_002_annotated.png",
+    "source_video": "vid3.mp4 (frame 300)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      1328.6929931640625,
+      519.9447021484375,
+      1389.603759765625,
+      661.4288330078125
+    ],
+    "confidence": 0.7274472713470459,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 2,
+    "waypoint": {
+      "x": 85.8711606,
+      "y": 20.4759083,
+      "altitude": 75.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00002.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_002_annotated.png",
+    "source_video": "vid3.mp4 (frame 300)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      112.94689178466797,
+      521.3384399414062,
+      154.3203887939453,
+      651.3740844726562
+    ],
+    "confidence": 0.6673223972320557,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 2,
+    "waypoint": {
+      "x": 85.8711606,
+      "y": 20.4759083,
+      "altitude": 75.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00002.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_002_annotated.png",
+    "source_video": "vid3.mp4 (frame 300)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      1281.0289306640625,
+      575.3991088867188,
+      1331.0906982421875,
+      692.4976196289062
+    ],
+    "confidence": 0.40066003799438477,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 2,
+    "waypoint": {
+      "x": 85.8711606,
+      "y": 20.4759083,
+      "altitude": 75.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00002.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_002_annotated.png",
+    "source_video": "vid3.mp4 (frame 300)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      1339.7783203125,
+      497.4232177734375,
+      1421.917236328125,
+      690.4661865234375
+    ],
+    "confidence": 0.8521648645401001,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 3,
+    "waypoint": {
+      "x": 85.8801849,
+      "y": 20.4682251,
+      "altitude": 80.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00003.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_003_annotated.png",
+    "source_video": "vid3.mp4 (frame 350)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      791.6665649414062,
+      535.903076171875,
+      860.9800415039062,
+      685.7446899414062
+    ],
+    "confidence": 0.7792418003082275,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 3,
+    "waypoint": {
+      "x": 85.8801849,
+      "y": 20.4682251,
+      "altitude": 80.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00003.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_003_annotated.png",
+    "source_video": "vid3.mp4 (frame 350)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      1440.450439453125,
+      463.8547668457031,
+      1482.353759765625,
+      619.6062622070312
+    ],
+    "confidence": 0.7635492086410522,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 3,
+    "waypoint": {
+      "x": 85.8801849,
+      "y": 20.4682251,
+      "altitude": 80.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00003.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_003_annotated.png",
+    "source_video": "vid3.mp4 (frame 350)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      115.71117401123047,
+      545.3963623046875,
+      169.66021728515625,
+      653.815673828125
+    ],
+    "confidence": 0.7193202972412109,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 3,
+    "waypoint": {
+      "x": 85.8801849,
+      "y": 20.4682251,
+      "altitude": 80.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00003.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_003_annotated.png",
+    "source_video": "vid3.mp4 (frame 350)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      1231.179931640625,
+      522.0820922851562,
+      1304.830078125,
+      661.5357666015625
+    ],
+    "confidence": 0.6500362753868103,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 3,
+    "waypoint": {
+      "x": 85.8801849,
+      "y": 20.4682251,
+      "altitude": 80.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00003.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_003_annotated.png",
+    "source_video": "vid3.mp4 (frame 350)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      0.0,
+      542.1676635742188,
+      34.75786590576172,
+      668.6043701171875
+    ],
+    "confidence": 0.4863843023777008,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 3,
+    "waypoint": {
+      "x": 85.8801849,
+      "y": 20.4682251,
+      "altitude": 80.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00003.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_003_annotated.png",
+    "source_video": "vid3.mp4 (frame 350)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      1333.30126953125,
+      468.0749816894531,
+      1452.5545654296875,
+      740.8038940429688
+    ],
+    "confidence": 0.8691256642341614,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 4,
+    "waypoint": {
+      "x": 85.8734827,
+      "y": 20.4731769,
+      "altitude": 85.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00004.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_004_annotated.png",
+    "source_video": "vid3.mp4 (frame 400)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      1056.2471923828125,
+      475.8587951660156,
+      1214.1356201171875,
+      751.7604370117188
+    ],
+    "confidence": 0.8188292980194092,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 4,
+    "waypoint": {
+      "x": 85.8734827,
+      "y": 20.4731769,
+      "altitude": 85.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00004.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_004_annotated.png",
+    "source_video": "vid3.mp4 (frame 400)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      812.2650146484375,
+      533.71728515625,
+      869.87548828125,
+      702.1751708984375
+    ],
+    "confidence": 0.779086709022522,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 4,
+    "waypoint": {
+      "x": 85.8734827,
+      "y": 20.4731769,
+      "altitude": 85.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00004.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_004_annotated.png",
+    "source_video": "vid3.mp4 (frame 400)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      1440.9896240234375,
+      471.50225830078125,
+      1488.9642333984375,
+      634.6499633789062
+    ],
+    "confidence": 0.628467857837677,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_0_1",
+    "frame_index": 4,
+    "waypoint": {
+      "x": 85.8734827,
+      "y": 20.4731769,
+      "altitude": 85.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_0_1\\frame_00004.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_0_1\\sortie_004_annotated.png",
+    "source_video": "vid3.mp4 (frame 400)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      0.3152503967285156,
+      504.8630676269531,
+      104.0361328125,
+      691.4074096679688
+    ],
+    "confidence": 0.37740251421928406,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_1_0",
+    "frame_index": 0,
+    "waypoint": {
+      "x": 85.8684413,
+      "y": 20.4581806,
+      "altitude": 65.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_1_0\\frame_00000.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_1_0\\sortie_000_annotated.png",
+    "source_video": "vid4.mp4 (frame 50)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      61.63538360595703,
+      326.8406982421875,
+      334.64215087890625,
+      763.462646484375
+    ],
+    "confidence": 0.9091931581497192,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_1_0",
+    "frame_index": 1,
+    "waypoint": {
+      "x": 85.8589209,
+      "y": 20.4618005,
+      "altitude": 70.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_1_0\\frame_00001.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_1_0\\sortie_001_annotated.png",
+    "source_video": "vid4.mp4 (frame 75)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      0.055606842041015625,
+      548.9198608398438,
+      97.09375762939453,
+      800.4921264648438
+    ],
+    "confidence": 0.7024555206298828,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_1_0",
+    "frame_index": 1,
+    "waypoint": {
+      "x": 85.8589209,
+      "y": 20.4618005,
+      "altitude": 70.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_1_0\\frame_00001.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_1_0\\sortie_001_annotated.png",
+    "source_video": "vid4.mp4 (frame 75)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  },
+  {
+    "bbox": [
+      0.32746124267578125,
+      307.03033447265625,
+      255.57620239257812,
+      753.5323486328125
+    ],
+    "confidence": 0.9045398831367493,
+    "label": 0,
+    "class_name": "Person",
+    "orig_w": 1920,
+    "orig_h": 1080,
+    "model_name": "YOLO11s (Ultralytics COCO-Person)",
+    "imaging_mode": "optical",
+    "region_id": "tile_1_0",
+    "frame_index": 2,
+    "waypoint": {
+      "x": 85.8556343,
+      "y": 20.4649305,
+      "altitude": 75.0
+    },
+    "source_frame_path": "D:\\ResQ Net\\data\\live_mission\\uav_frames\\tile_1_0\\frame_00002.png",
+    "annotated_frame_path": "D:\\ResQ Net\\data\\live_mission\\outputs\\uav_annotated\\tile_1_0\\sortie_002_annotated.png",
+    "source_video": "vid4.mp4 (frame 80)",
+    "sensor_mode": "Real Aerial Optical UAV Feed"
+  }
+]

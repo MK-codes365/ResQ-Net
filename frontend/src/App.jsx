@@ -80,16 +80,8 @@ export default function App() {
   const loadMissionDataRef = useRef(null);
 
   useEffect(() => {
-    loadMissionDataRef.current = loadMissionData;
-  }, [loadMissionData]);
-
-  useEffect(() => {
     selectedVehicleRef.current = selectedVehicle;
   }, [selectedVehicle]);
-
-  useEffect(() => {
-    loadMissionDataRef.current = loadMissionData;
-  }, [loadMissionData]);
 
   useEffect(() => {
     const onHashChange = () => {

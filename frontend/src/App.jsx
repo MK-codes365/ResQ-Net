@@ -75,6 +75,8 @@ export default function App() {
   const hasLoadedRef = useRef(false);
   const hasSeededLogRef = useRef(false);
   const toastTimerRef = useRef(null);
+  const retryTimerRef = useRef(null);
+  const retryCountRef = useRef(0);
 
   useEffect(() => {
     selectedVehicleRef.current = selectedVehicle;
@@ -88,6 +90,7 @@ export default function App() {
     return () => {
       window.removeEventListener('hashchange', onHashChange);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
     };
   }, []);
 
@@ -122,6 +125,11 @@ export default function App() {
         setTriageQueue(queueRes);
         setRoadGeoJSON(roadRes);
         setFloodGeoJSON(floodRes);
+        retryCountRef.current = 0;
+        if (retryTimerRef.current) {
+          clearTimeout(retryTimerRef.current);
+          retryTimerRef.current = null;
+        }
 
         if (!hasSeededLogRef.current) {
           hasSeededLogRef.current = true;
@@ -147,7 +155,16 @@ export default function App() {
         }
       } catch (err) {
         console.warn('FastAPI backend connection error:', err);
-        showToast(`Connecting to ResQ-Net backend on ${API_BASE}...`, 'info');
+        if (!hasSeededLogRef.current && retryCountRef.current < 8) {
+          retryCountRef.current += 1;
+          showToast(`Waking ResQ-Net backend (${retryCountRef.current}/8)...`, 'info');
+          if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+          retryTimerRef.current = setTimeout(() => {
+            void loadMissionData(selectedVehicleRef.current);
+          }, 5000);
+        } else {
+          showToast(`Unable to reach ResQ-Net backend at ${API_BASE}`, 'error');
+        }
       }
     },
     [showToast]

@@ -2,7 +2,22 @@
  * ResQ-Net API Client
  * Connects the React GIS interface to the FastAPI Tactical Backend.
  */
-const RAW_API_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").trim().replace(/\/+$/, "");
+const RENDER_BACKEND_URL = "https://resq-net-wl1r.onrender.com";
+
+function resolveApiRoot() {
+  const configured = (import.meta.env.VITE_API_BASE_URL || "").trim();
+  if (configured) return configured;
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return "http://localhost:8000";
+    }
+    return RENDER_BACKEND_URL;
+  }
+  return "http://localhost:8000";
+}
+
+const RAW_API_URL = resolveApiRoot().replace(/\/+$/, "");
 export const API_BASE = RAW_API_URL.endsWith("/api/v1/mission")
   ? RAW_API_URL
   : `${RAW_API_URL}/api/v1/mission`;

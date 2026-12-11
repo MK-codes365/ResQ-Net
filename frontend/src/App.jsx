@@ -77,10 +77,19 @@ export default function App() {
   const toastTimerRef = useRef(null);
   const retryTimerRef = useRef(null);
   const retryCountRef = useRef(0);
+  const loadMissionDataRef = useRef(null);
+
+  useEffect(() => {
+    loadMissionDataRef.current = loadMissionData;
+  }, [loadMissionData]);
 
   useEffect(() => {
     selectedVehicleRef.current = selectedVehicle;
   }, [selectedVehicle]);
+
+  useEffect(() => {
+    loadMissionDataRef.current = loadMissionData;
+  }, [loadMissionData]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -160,7 +169,7 @@ export default function App() {
           showToast(`Waking ResQ-Net backend (${retryCountRef.current}/8)...`, 'info');
           if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
           retryTimerRef.current = setTimeout(() => {
-            void loadMissionData(selectedVehicleRef.current);
+            void loadMissionDataRef.current?.(selectedVehicleRef.current);
           }, 5000);
         } else {
           showToast(`Unable to reach ResQ-Net backend at ${API_BASE}`, 'error');
@@ -169,6 +178,10 @@ export default function App() {
     },
     [showToast]
   );
+
+  useEffect(() => {
+    loadMissionDataRef.current = loadMissionData;
+  }, [loadMissionData]);
 
   useEffect(() => {
     if (viewMode === 'dashboard' && !hasLoadedRef.current) {

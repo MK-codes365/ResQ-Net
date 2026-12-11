@@ -7,7 +7,6 @@ import json
 import math
 import os
 from typing import Dict, List, Tuple
-import cv2
 import httpx
 
 from backend.app.geospatial.disaster_zone import DisasterZoneRegistry
@@ -103,6 +102,8 @@ class RemoteSensingImageryEngine:
         from the disaster video feeds and binds them to real geospatial sortie waypoints.
         """
         # Map candidate flood tiles to real flood video streams and frame offsets
+        import cv2
+
         feed_bindings = [
             ("vid3.mp4", [150, 200, 300, 350, 400]),   # Flooded urban street with wading survivors
             ("vid4.mp4", [50, 75, 80]),                # Flood embankment breach with people nearby

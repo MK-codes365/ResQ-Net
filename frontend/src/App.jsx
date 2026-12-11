@@ -29,6 +29,7 @@ const DASHBOARD_FALLBACK = (
 );
 
 import {
+  API_BASE,
   dispatchFleet,
   evacuateCluster,
   fetchFloodZonesGeoJSON,
@@ -146,7 +147,7 @@ export default function App() {
         }
       } catch (err) {
         console.warn('FastAPI backend connection error:', err);
-        showToast('Connecting to ResQ-Net backend on http://localhost:8000...', 'info');
+        showToast(`Connecting to ResQ-Net backend on ${API_BASE}...`, 'info');
       }
     },
     [showToast]

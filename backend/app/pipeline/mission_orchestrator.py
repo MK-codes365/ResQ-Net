@@ -4,25 +4,19 @@ Coordinates Satellite SegFormer-B3, Flood-Image-Detection SigLIP, YOLO11s UAV De
 WGS84 Kalman Localization, Hydrodynamic OSM+SRTM Routing, TOPSIS Triage, and Fleet Dispatch.
 """
 
+import importlib.util
+import json
 import logging
 import os
 import sys
 from typing import Any, Dict, List, Optional
 
-import cv2
-
-# Ensure res_geo_ai is importable cleanly
+# Ensure res_geo_ai is importable cleanly when full vision stack is installed
 _APP_PIPELINE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.abspath(os.path.join(_APP_PIPELINE_DIR, "..", "..", ".."))
 res_geo_ai_path = os.path.join(_REPO_ROOT, "backend", "res_geo_ai")
 if res_geo_ai_path not in sys.path:
     sys.path.insert(0, res_geo_ai_path)
-
-from configs.config import load_config
-from fusion.pipeline import run_fusion_pipeline
-from gps.localization import run_gps_localization
-from satellite.pipeline import run_satellite_pipeline
-from uav.pipeline import run_uav_pipeline
 
 from backend.app.config import VEHICLE_FLEET_PROFILES
 from backend.app.dispatch.fleet_optimizer import FleetDispatchOptimizer, VehicleMissionPlan
@@ -76,15 +70,84 @@ class MissionOrchestrator:
         self.active_missions: List[VehicleMissionPlan] = []
         self.total_evacuated_counter: int = 0
 
-        # 4. Load Res-GeoAI config
-        config_path = os.path.join(res_geo_ai_path, "configs", "default.yaml")
-        self.geo_cfg = load_config(config_path)
-        self.geo_cfg.output_dir = os.path.join(self.data_dir, "outputs")
-        self.geo_cfg.device = "cpu"
-        os.makedirs(self.geo_cfg.output_dir, exist_ok=True)
+        # 4. Track output directory and optional full AI config
+        self.outputs_dir = os.path.join(self.data_dir, "outputs")
+        os.makedirs(self.outputs_dir, exist_ok=True)
+        self.geo_cfg = None
+        if self._can_run_full_vision_stack():
+            from configs.config import load_config
 
-        # Initialize real tiles, flood state, and live vision cycle
+            config_path = os.path.join(res_geo_ai_path, "configs", "default.yaml")
+            self.geo_cfg = load_config(config_path)
+            self.geo_cfg.output_dir = self.outputs_dir
+            self.geo_cfg.device = "cpu"
+
+        # Initialize real tiles, flood state, and vision telemetry
         self.bootstrap_scenario()
+
+    def _resolve_data_path(self, raw_path: str) -> str:
+        """Resolve Windows or Unix asset paths cleanly relative to active self.data_dir."""
+        if not raw_path:
+            return ""
+        if os.path.exists(raw_path):
+            return os.path.abspath(raw_path)
+
+        normalized = raw_path.replace("\\", "/")
+        for marker in ("data/live_mission/", "outputs/", "uav_frames/"):
+            idx = normalized.lower().find(marker)
+            if idx != -1:
+                suffix = normalized[idx + len("data/live_mission/"):] if marker == "data/live_mission/" else normalized[idx:]
+                candidate = os.path.join(self.data_dir, *suffix.split("/"))
+                if os.path.exists(candidate):
+                    return os.path.abspath(candidate)
+        return raw_path
+
+    def _can_run_full_vision_stack(self) -> bool:
+        """Return True only when full PyTorch/Transformers/YOLO stack & weights are enabled."""
+        if os.getenv("RENDER", "").lower() == "true":
+            return False
+        if os.getenv("RESQNET_CLOUD_LITE", "").lower() in ("1", "true", "yes"):
+            return False
+
+        yolo_weights = os.path.join(res_geo_ai_path, "saved_models", "yolo11s.pt")
+        if not os.path.exists(yolo_weights):
+            return False
+
+        return all(
+            importlib.util.find_spec(pkg) is not None
+            for pkg in ("torch", "transformers", "ultralytics", "cv2")
+        )
+
+    def _load_precomputed_ai_telemetry(self) -> Dict[str, Any]:
+        """Load verified AI outputs from disk so lightweight cloud deployments stay under 512MB RAM."""
+        regions_path = os.path.join(self.outputs_dir, "flood_regions.json")
+        dets_path = os.path.join(self.outputs_dir, "uav_victim_detections.json")
+        clusters_path = os.path.join(self.outputs_dir, "gps_clusters.json")
+
+        with open(regions_path, "r", encoding="utf-8") as f:
+            self.flood_regions = json.load(f)
+        with open(dets_path, "r", encoding="utf-8") as f:
+            self.uav_detections = json.load(f)
+        with open(clusters_path, "r", encoding="utf-8") as f:
+            raw_clusters = json.load(f)
+
+        self.gps_clusters = []
+        for cl in raw_clusters:
+            item = dict(cl)
+            item["source_frame_path"] = self._resolve_data_path(item.get("source_frame_path", ""))
+            item["annotated_frame_path"] = self._resolve_data_path(item.get("annotated_frame_path", ""))
+            self.gps_clusters.append(item)
+
+        self._build_survivor_profiles_from_detections()
+        self.run_triage_prioritization()
+
+        return {
+            "mode": "lightweight_verified_cache",
+            "validated_flood_sectors": len(self.flood_regions),
+            "uav_victim_detections": len(self.uav_detections),
+            "localized_clusters": len(self.gps_clusters),
+            "triage_clusters_ranked": len(self.triage_results),
+        }
 
     def bootstrap_scenario(self) -> None:
         """Load cached real Esri orbital tiles, apply initial river crest, and run real AI."""
@@ -106,6 +169,8 @@ class MissionOrchestrator:
         previews: Dict[str, Any] = {}
         if not os.path.isdir(self.videos_dir):
             return previews
+
+        import cv2
 
         for tile_id, (video_name, frame_idx) in sector_video_map.items():
             vpath = os.path.join(self.videos_dir, video_name)
@@ -170,8 +235,25 @@ class MissionOrchestrator:
         Execute real end-to-end multimodal pipeline:
         SegFormer-B3 (Esri) -> SigLIP Flood Validator -> YOLO11s (UAV video) -> GPS Kalman -> TOPSIS.
         """
-        outputs_dir = self.geo_cfg.output_dir
+        outputs_dir = self.outputs_dir
         os.makedirs(outputs_dir, exist_ok=True)
+
+        if not self._can_run_full_vision_stack():
+            logger.info("Lightweight cloud runtime active: loading verified AI detection outputs from disk.")
+            return self._load_precomputed_ai_telemetry()
+
+        import cv2
+        from configs.config import load_config
+        from fusion.pipeline import run_fusion_pipeline
+        from gps.localization import run_gps_localization
+        from satellite.pipeline import run_satellite_pipeline
+        from uav.pipeline import run_uav_pipeline
+
+        if self.geo_cfg is None:
+            config_path = os.path.join(res_geo_ai_path, "configs", "default.yaml")
+            self.geo_cfg = load_config(config_path)
+            self.geo_cfg.output_dir = outputs_dir
+            self.geo_cfg.device = "cpu"
 
         if not self.geojson_path or not os.path.exists(self.geojson_path):
             self.geojson_path, self.tiles_meta = self.imagery_engine.ensure_real_satellite_tiles(zoom=14)

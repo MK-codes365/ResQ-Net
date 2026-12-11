@@ -192,6 +192,7 @@ def get_drone_frame(cluster_id: str):
         raise HTTPException(status_code=404, detail=f"No live UAV telemetry available for {cluster_id}")
 
     frame_file = telemetry.get("annotated_frame_path") or telemetry.get("source_frame_path")
+    frame_file = orchestrator._resolve_data_path(frame_file) if frame_file else ""
     if not frame_file or not os.path.exists(frame_file):
         raise HTTPException(status_code=404, detail="Annotated UAV frame not found on disk")
 

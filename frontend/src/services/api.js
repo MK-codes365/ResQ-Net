@@ -2,7 +2,10 @@
  * ResQ-Net API Client
  * Connects the React GIS interface to the FastAPI Tactical Backend.
  */
-const API_BASE = "http://localhost:8000/api/v1/mission";
+const RAW_API_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").trim().replace(/\/+$/, "");
+export const API_BASE = RAW_API_URL.endsWith("/api/v1/mission")
+  ? RAW_API_URL
+  : `${RAW_API_URL}/api/v1/mission`;
 
 export async function fetchMissionStatus() {
   const res = await fetch(`${API_BASE}/status`);
